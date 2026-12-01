@@ -8,50 +8,24 @@
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-
   :root {
-    --bg: #05080f;
-    --panel: rgba(14, 21, 35, 0.7);
-    --panel-solid: #0e1523;
-    --border: rgba(59, 130, 246, 0.2);
-    --border-hover: rgba(59, 130, 246, 0.6);
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-    --gold: #fbbf24;
-    --gold-hover: #f59e0b;
-    --blue: #3b82f6;
-    --red: #ef4444;
-    --purple: #a855f7;
-    --green: #10b981;
+    --bg: #05080f; --panel: rgba(14, 21, 35, 0.7); --panel-solid: #0e1523;
+    --border: rgba(59, 130, 246, 0.2); --border-hover: rgba(59, 130, 246, 0.6);
+    --text: #f1f5f9; --muted: #94a3b8; --gold: #fbbf24; --gold-hover: #f59e0b;
+    --blue: #3b82f6; --red: #ef4444; --purple: #a855f7; --green: #10b981;
   }
-
   html, body { min-height: 100%; }
-
   body {
-    font-family: 'Inter', sans-serif;
-    background-color: var(--bg);
-    color: var(--text);
-    -webkit-font-smoothing: antialiased;
-    min-height: 100vh;
-    overflow-x: hidden;
+    font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text);
+    -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden;
   }
-
   body::before, body::after {
-    content: '';
-    position: fixed;
-    width: 50vw; height: 50vw;
-    border-radius: 50%;
-    filter: blur(100px);
-    z-index: -1;
-    opacity: 0.15;
-    animation: pulseBg 10s infinite alternate;
+    content: ''; position: fixed; width: 50vw; height: 50vw; border-radius: 50%;
+    filter: blur(100px); z-index: -1; opacity: 0.15; animation: pulseBg 10s infinite alternate;
   }
   body::before { top: -10%; left: -10%; background: var(--blue); }
   body::after { bottom: -10%; right: -10%; background: var(--red); animation-delay: -5s; }
-  @keyframes pulseBg {
-    0% { opacity: 0.1; transform: scale(0.9); }
-    100% { opacity: 0.25; transform: scale(1.1); }
-  }
+  @keyframes pulseBg { 0% { opacity: 0.1; transform: scale(0.9); } 100% { opacity: 0.25; transform: scale(1.1); } }
 
   .auth-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
   .auth-card { background: var(--panel); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: 20px; padding: 40px; width: 100%; max-width: 440px; box-shadow: 0 0 50px rgba(0,0,0,0.8), inset 0 0 0 1px rgba(255,255,255,0.05); }
@@ -59,7 +33,7 @@
   .auth-tab { flex: 1; text-align: center; padding: 10px; cursor: pointer; color: var(--muted); font-family: 'Oswald', sans-serif; font-size: 16px; letter-spacing: 1px; border-radius: 8px; transition: 0.3s; }
   .auth-tab.active { color: var(--gold); background: rgba(251,191,36,0.1); text-shadow: 0 0 10px rgba(251,191,36,0.5); }
 
-  .topbar { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(16px); background: rgba(5, 8, 15, 0.85); border-bottom: 1px solid var(--border); }
+  .topbar { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(16px); background: rgba(5, 8, 15, 0.9); border-bottom: 1px solid var(--border); }
   .topbar-inner { max-width: 1240px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
   .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; flex-shrink: 0; }
   .shield { display: grid; place-items: center; width: 44px; height: 48px; border-radius: 8px 8px 16px 16px; background: linear-gradient(160deg, var(--gold) 0%, #b45309 100%); color: #1a1206; font-weight: 900; font-size: 12px; letter-spacing: 0.5px; box-shadow: 0 0 20px rgba(251, 191, 36, 0.4), inset 0 1px 0 rgba(255,255,255,.5); }
@@ -74,6 +48,14 @@
   .nav a.active { color: var(--text); background: rgba(59, 130, 246, 0.2); box-shadow: inset 0 0 0 1px var(--blue), 0 0 15px rgba(59,130,246,0.3); }
 
   .user { display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+
+  /* AUDIO PLAYER STYLES */
+  .audio-controls { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.05); padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border); }
+  .audio-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; transition: 0.2s; display: grid; place-items: center; }
+  .audio-btn:hover { color: var(--text); }
+  .volume-slider { width: 60px; height: 4px; -webkit-appearance: none; background: var(--border); border-radius: 2px; outline: none; }
+  .volume-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; background: var(--blue); border-radius: 50%; cursor: pointer; }
+
   .balance { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; padding: 6px 16px; border-radius: 12px; background: linear-gradient(180deg, rgba(251,191,36,0.15), rgba(251,191,36,0.05)); border: 1px solid rgba(251,191,36,0.3); box-shadow: 0 0 15px rgba(251,191,36,0.1); }
   .balance-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--gold); font-weight: 800; }
   .balance-value { font-family: 'Oswald', sans-serif; font-size: 20px; font-weight: 700; color: var(--gold); text-shadow: 0 0 10px rgba(251,191,36,0.4); }
@@ -185,7 +167,7 @@
   .hidden { display: none !important; }
   .setup-code { background: rgba(0,0,0,.6); border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-family: monospace; font-size: 12px; color: #93c5fd; overflow-x: auto; white-space: pre; margin-top: 12px; }
   .profile-card { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
-  .profile-avatar { width: 90px; height: 90px; border-radius: 50%; display: grid; place-items: center; font-family: 'Oswald', sans-serif; font-size: 30px; background: var(--panel-solid); border: 3px solid var(--border); overflow: hidden; }
+  .profile-avatar { width: 90px; height: 90px; border-radius: 50%; display: grid; place-items: center; font-family: 'Oswald', sans-serif; font-size: 30px; background: var(--panel-solid); border: 3px solid var(--border); overflow: hidden; position: relative; }
   .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
   /* ПРИЗОВАЯ МОДАЛКА НА ВЕСЬ ЭКРАН */
@@ -215,6 +197,22 @@
   .prize-rarity-big.epic { color: #a855f7; }
   .prize-rarity-big.rare { color: #3b82f6; }
   .prize-close { margin-top: 10px; }
+
+  /* SAMP STATUS STYLES */
+  .samp-status-box { 
+    margin-top: 15px; padding: 12px; border-radius: 10px; 
+    display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px;
+  }
+  .samp-online { 
+    background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--green); 
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.1);
+  }
+  .samp-offline { 
+    background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.3); color: var(--muted); 
+  }
+  .samp-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .samp-online .samp-dot { background: var(--green); box-shadow: 0 0 10px var(--green); }
+  .samp-offline .samp-dot { background: var(--muted); }
 </style>
 </head>
 <body>
@@ -309,6 +307,11 @@
         <a href="#admin" id="nav-admin" style="display:none; color:var(--purple);">Админ-панель</a>
       </nav>
       <div class="user">
+        <!-- AUDIO PLAYER -->
+        <div class="audio-controls">
+          <button class="audio-btn" id="playBtn" title="Вкл/Выкл музыку">🔇</button>
+          <input type="range" class="volume-slider" id="volSlider" min="0" max="1" step="0.1" value="0.3">
+        </div>
         <a href="https://vk.com/morgan.miller" target="_blank" rel="noopener" class="support-link">🛠 Тех. поддержка</a>
         <div class="balance">
           <span class="balance-label">Очки</span>
@@ -320,6 +323,11 @@
   </header>
   <main class="page" id="app"></main>
 </div>
+
+<!-- BACKGROUND MUSIC -->
+<audio id="bgMusic" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/24/audio_0772a976f8.mp3?filename=cyberpunk-city-110237.mp3" type="audio/mpeg">
+</audio>
 
 <div class="toast" id="toast"></div>
 
@@ -347,13 +355,22 @@
         <div class="form-group">
           <label>Тип отчёта</label>
           <select id="rType" class="input">
-            <option>Участие в активности</option>
-            <option>Патруль 1 час</option>
-            <option>Коды 6 7</option>
-            <option>Другое</option>
+            <option value="Участие в активности">Участие в активности</option>
+            <option value="Патруль 1 час">Патруль 1 час</option>
+            <option value="Коды 6 7">Коды 6 7</option>
+            <option value="Другое">Другое</option>
           </select>
         </div>
       </div>
+
+      <!-- Динамические поля -->
+      <div id="dynamicReportFields" class="hidden">
+        <div class="form-group">
+          <label>Заголовок / Суть</label>
+          <input type="text" id="rTitle" class="input" placeholder="Например: Задержание грабителя">
+        </div>
+      </div>
+
       <div class="form-row">
         <div class="form-group">
           <label>Время начала</label>
@@ -364,10 +381,12 @@
           <input type="time" id="rEnd" class="input" required value="23:00">
         </div>
       </div>
-      <div class="form-group">
+
+      <div class="form-group hidden" id="descGroup">
         <label>Описание деятельности</label>
-        <textarea id="rDesc" class="input" rows="3" required minlength="10" placeholder="Что делал..."></textarea>
+        <textarea id="rDesc" class="input" rows="3" minlength="10" placeholder="Подробно опиши, что делал..."></textarea>
       </div>
+
       <div class="form-group">
         <label>Ссылка на доказательства</label>
         <input type="url" id="rProof" class="input" required placeholder="https://imgur.com/...">
@@ -436,14 +455,20 @@
   </div>
 </div>
 
-<!-- AVATAR MODAL -->
+<!-- AVATAR URL MODAL -->
 <div class="modal" id="avatarModal">
   <div class="modal-card">
     <h2 class="modal-title">Сменить аватарку</h2>
+    <div style="background:rgba(59,130,246,0.1); padding:15px; border-radius:10px; margin-bottom:20px; font-size:13px; color:#93c5fd; border:1px solid rgba(59,130,246,0.3);">
+      📌 <strong>Как установить фото:</strong><br>
+      1. Загрузи фото на <a href="https://imgur.com/upload" target="_blank" style="color:var(--gold)">Imgur.com</a><br>
+      2. Нажми правой кнопкой на картинку → "Копировать адрес изображения"<br>
+      3. Вставь ссылку ниже (должна заканчиваться на .jpg или .png)
+    </div>
     <form id="avatarForm">
       <div class="form-group">
-        <label>Ссылка на картинку</label>
-        <input type="url" id="avatarUrl" class="input" required placeholder="https://...">
+        <label>Прямая ссылка на изображение</label>
+        <input type="url" id="avatarUrl" class="input" required placeholder="https://i.imgur.com/xxxxx.jpg">
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-secondary" data-action="close-modal" data-modal="avatarModal">Отмена</button>
@@ -455,7 +480,7 @@
 
 <script type="module">
 /* ============================================================
-   LVPD Activity Hub — Firebase + VK Bot
+   LVPD Activity Hub — Optimized & Features
    ============================================================ */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {
@@ -464,7 +489,8 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc,
-  updateDoc, deleteDoc, query, where, runTransaction, increment, orderBy, limit
+  updateDoc, deleteDoc, query, where, runTransaction, increment, orderBy, limit,
+  writeBatch
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 /* ============================================================
@@ -479,13 +505,9 @@ const firebaseConfig = {
   appId: "1:570788127007:web:21d5b0bf4ff9585d38902a"
 };
 
-/* ============================================================
-   VK BOT CONFIG
-   Токен сообщества + peer_id получателя (твой user_id)
-   ============================================================ */
 const VK_CONFIG = {
-  token: 'vk1.a.p0IOe9axqNp1GmugfeZ74kvGv9rEAYX4SpWZYILZcVnl6N8ggAQxFnnZ8-zfy4JC5cSPNBCc_czwU9b45nAOLe_W5q_JhlDiGdWubZQ25S-zz2SXpmy-g50VdobgfYfbqxOEQg5HK0curjBX_AyI_XLoiNj5bMoleNxzCQ2_ZKLQgLm_xQWCzr2cUQh4VPOPGQkyyVoL4O-Jhb8aOkXoMA',      // вставь токен сообщества (vk1.a....)
-  peerId: 692285275      // вставь свой user_id (число)
+  token: 'vk1.a.p0IOe9axqNp1GmugfeZ74kvGv9rEAYX4SpWZYILZcVnl6N8ggAQxFnnZ8-zfy4JC5cSPNBCc_czwU9b45nAOLe_W5q_JhlDiGdWubZQ25S-zz2SXpmy-g50VdobgfYfbqxOEQg5HK0curjBX_AyI_XLoiNj5bMoleNxzCQ2_ZKLQgLm_xQWCzr2cUQh4VPOPGQkyyVoL4O-Jhb8aOkXoMA',
+  peerId: 692285275
 };
 
 async function notifyVK(text) {
@@ -499,18 +521,13 @@ async function notifyVK(text) {
       v: '5.199'
     });
     await fetch(`https://api.vk.com/method/messages.send?${params}`, { mode: 'no-cors' });
-  } catch (e) {
-    console.warn('VK notify failed', e);
-  }
+  } catch (e) { console.warn('VK notify failed', e); }
 }
 
-/* ---------------- CONST ---------------- */
 const RANKS = ['Рядовой', 'Сержант', 'Ст. Сержант', 'Лейтенант', 'Ст. Лейтенант',
   'Капитан', 'Майор', 'Подполковник', 'Полковник', 'Шериф'];
 
-/* ПРИЗЫ С ВЕСАМИ (вероятностями) */
 const PRIZES = [
-  // Деньги — частые (вес большой = чаще)
   { name: '1 000 $', icon: '💵', rarity: 'common', weight: 20 },
   { name: '2 000 $', icon: '💵', rarity: 'common', weight: 18 },
   { name: '3 000 $', icon: '💵', rarity: 'common', weight: 16 },
@@ -520,7 +537,6 @@ const PRIZES = [
   { name: '50 000 $', icon: '💰', rarity: 'rare', weight: 8 },
   { name: '100 000 $', icon: '💎', rarity: 'epic', weight: 5 },
   { name: '200 000 $', icon: '💎', rarity: 'epic', weight: 3 },
-  // Специальные призы — редкие
   { name: '+1 бесплатный прокрут', icon: '🎰', rarity: 'rare', weight: 7 },
   { name: 'Множитель x2', icon: '✨', rarity: 'epic', weight: 4 },
   { name: 'Тайный бокс', icon: '📦', rarity: 'epic', weight: 4 },
@@ -530,7 +546,6 @@ const PRIZES = [
 
 const SPIN_COST = 50;
 
-/* ---------------- HELPERS ---------------- */
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -595,7 +610,6 @@ function pickPrizeWeighted() {
   return PRIZES[PRIZES.length - 1];
 }
 
-/* ---------------- FIREBASE INIT ---------------- */
 if (!firebaseConfig.apiKey || firebaseConfig.apiKey.includes('PASTE')) {
   $('loading').classList.add('hidden');
   $('setupWarn').classList.remove('hidden');
@@ -606,7 +620,6 @@ const fbApp = initializeApp(firebaseConfig);
 const auth = getAuth(fbApp);
 const db = getFirestore(fbApp);
 
-/* ---------------- STATE ---------------- */
 const state = {
   me: null,
   isAdmin: false,
@@ -631,9 +644,9 @@ let currentQuestToSubmit = null;
 let currentProfileView = null;
 let rejectContext = null;
 let rouletteSpinning = false;
-let rouletteResult = null; // сохраняем результат, если ушли со страницы
+let rouletteResult = null;
 
-/* ---------------- ЭКРАНЫ ---------------- */
+/* ---------------- SCREENS ---------------- */
 function hideAllScreens() {
   ['loading', 'setupWarn', 'authRoot', 'pendingRoot'].forEach(id => $(id).classList.add('hidden'));
   $('appRoot').classList.add('hidden');
@@ -655,9 +668,7 @@ function showPending(profile) {
       </h2>
     </div>
     <p style="font-size:14px; color:var(--muted); line-height:1.6; text-align:center;">
-      ${rej
-        ? 'Твою заявку отклонил создатель фракции.'
-        : 'Твой аккаунт создан и ждёт одобрения создателя.'}
+      ${rej ? 'Твою заявку отклонил создатель фракции.' : 'Твой аккаунт создан и ждёт одобрения создателя.'}
     </p>
     ${rej && profile.rejectReason ? `
       <div style="margin-top:15px; padding:12px; background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.4); border-radius:10px;">
@@ -717,7 +728,9 @@ async function bootUser(user) {
     state.isStaff = state.isAdmin || profile.role === 'moderator';
     state.me = profile;
     state.myAvatar = profile.avatar || '';
-    await refresh();
+
+    // Load minimal data first
+    await refresh(true);
     showApp();
   } catch (err) {
     console.error(err);
@@ -764,24 +777,12 @@ async function handleRegister(e) {
     const cred = await createUserWithEmailAndPassword(auth, emailFor(name), pass);
 
     await setDoc(doc(db, 'users', cred.user.uid), {
-      name: name,
-      nameKey: key,
-      id: accountNum,
-      rank: rank,
-      statsLink: statsLink,
-      vkLink: vkLink,
-      avatar: '',
-      status: 'pending',
-      role: 'user',
-      points: 0,
-      rejectReason: '',
-      createdAt: Date.now()
+      name: name, nameKey: key, id: accountNum, rank: rank,
+      statsLink: statsLink, vkLink: vkLink, avatar: '',
+      status: 'pending', role: 'user', points: 0,
+      rejectReason: '', createdAt: Date.now()
     });
-    await setDoc(doc(db, 'nicknames', key), {
-      uid: cred.user.uid,
-      name: name,
-      createdAt: Date.now()
-    });
+    await setDoc(doc(db, 'nicknames', key), { uid: cred.user.uid, name: name, createdAt: Date.now() });
 
     registering = false;
     await bootUser(cred.user);
@@ -804,31 +805,39 @@ async function logout() {
 }
 
 function switchAuthTab(tab) {
-  document.querySelectorAll('.auth-tab').forEach(t => {
-    t.classList.toggle('active', t.dataset.tab === tab);
-  });
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
   $('loginForm').classList.toggle('hidden', tab !== 'login');
   $('registerForm').classList.toggle('hidden', tab !== 'register');
 }
 
-/* ---------------- ДАННЫЕ ---------------- */
-async function refresh() {
+/* ---------------- DATA OPTIMIZATION ---------------- */
+async function refresh(lite = false) {
   if (!state.me) return;
   const wk = weekKey();
 
-  const [qSnap, rSnap, cSnap, hSnap] = await Promise.all([
-    getDocs(query(collection(db, 'quests'), where('week', '==', wk))),
+  // Always load personal data
+  const [rSnap, cSnap] = await Promise.all([
     getDocs(query(collection(db, 'reports'), where('uid', '==', state.me.uid))),
-    getDocs(query(collection(db, 'claims'), where('uid', '==', state.me.uid))),
-    getDocs(query(collection(db, 'rouletteHistory'), orderBy('createdAt', 'desc'), limit(50)))
+    getDocs(query(collection(db, 'claims'), where('uid', '==', state.me.uid)))
   ]);
 
-  state.quests = qSnap.docs.map(d => Object.assign({ id: d.id }, d.data()))
-    .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
   state.myReports = rSnap.docs.map(d => Object.assign({ id: d.id }, d.data()))
     .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   state.myClaims = cSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
-  state.rouletteHistory = hSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+
+  // Load heavy data only if needed or if lite=false
+  if (!lite) {
+    const [qSnap, hSnap] = await Promise.all([
+      getDocs(query(collection(db, 'quests'), where('week', '==', wk))),
+      getDocs(query(collection(db, 'rouletteHistory'), orderBy('createdAt', 'desc'), limit(50)))
+    ]);
+    state.quests = qSnap.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    state.rouletteHistory = hSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+  } else {
+    // Clear heavy data to save memory when switching tabs
+    state.quests = [];
+    state.rouletteHistory = [];
+  }
 
   if (state.isStaff) {
     const [uSnap, prSnap, pcSnap, rrSnap, pzSnap, adSnap] = await Promise.all([
@@ -839,16 +848,11 @@ async function refresh() {
       getDocs(collection(db, 'prizes')),
       getDocs(collection(db, 'admins'))
     ]);
-    state.users = uSnap.docs.map(d => Object.assign({ uid: d.id }, d.data()))
-      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-    state.pendingReports = prSnap.docs.map(d => Object.assign({ id: d.id }, d.data()))
-      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-    state.pendingClaims = pcSnap.docs.map(d => Object.assign({ id: d.id }, d.data()))
-      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-    state.rankRequests = rrSnap.docs.map(d => Object.assign({ id: d.id }, d.data()))
-      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-    state.prizes = pzSnap.docs.map(d => Object.assign({ id: d.id }, d.data()))
-      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    state.users = uSnap.docs.map(d => Object.assign({ uid: d.id }, d.data())).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    state.pendingReports = prSnap.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    state.pendingClaims = pcSnap.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    state.rankRequests = rrSnap.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    state.prizes = pzSnap.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
     state.adminUids = adSnap.docs.map(d => d.id);
   }
 
@@ -862,7 +866,7 @@ async function refresh() {
 
 async function reload() {
   try {
-    await refresh();
+    await refresh(false); // Full reload
     render();
   } catch (err) {
     console.error(err);
@@ -882,26 +886,34 @@ function render() {
   $('nav-admin').style.display = state.isStaff ? 'block' : 'none';
 
   const hash = window.location.hash || '#home';
-  document.querySelectorAll('.nav a').forEach(a => {
-    a.classList.toggle('active', a.getAttribute('href') === hash);
-  });
+  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === hash));
 
   const appEl = $('app');
-  if (hash === '#reports') appEl.innerHTML = renderReports();
-  else if (hash === '#roulette') {
-    appEl.innerHTML = renderRoulette();
-    // Если рулетка уже крутилась в фоне и мы вернулись — показать результат
-    if (rouletteResult) {
-      showPrizeModal(rouletteResult);
-      rouletteResult = null;
-    } else if (!rouletteSpinning) {
-      initRouletteTape();
+
+  // Lazy loading logic
+  if (hash === '#reports') {
+     appEl.innerHTML = renderReports();
+  } else if (hash === '#roulette') {
+    if(state.rouletteHistory.length === 0) refresh(false).then(() => {
+        appEl.innerHTML = renderRoulette();
+        if (rouletteResult) { showPrizeModal(rouletteResult); rouletteResult = null; }
+        else if (!rouletteSpinning) initRouletteTape();
+    });
+    else {
+        appEl.innerHTML = renderRoulette();
+        if (rouletteResult) { showPrizeModal(rouletteResult); rouletteResult = null; }
+        else if (!rouletteSpinning) initRouletteTape();
     }
+  } else if (hash === '#weekly') {
+    if(state.quests.length === 0) refresh(false).then(() => appEl.innerHTML = renderWeekly());
+    else appEl.innerHTML = renderWeekly();
+  } else if (hash === '#profile') {
+    appEl.innerHTML = renderProfile();
+  } else if (hash === '#admin') {
+    appEl.innerHTML = state.isStaff ? renderAdmin() : '<div class="card">Доступ запрещён</div>';
+  } else {
+    appEl.innerHTML = renderHome();
   }
-  else if (hash === '#weekly') appEl.innerHTML = renderWeekly();
-  else if (hash === '#profile') appEl.innerHTML = renderProfile();
-  else if (hash === '#admin') appEl.innerHTML = state.isStaff ? renderAdmin() : '<div class="card">Доступ запрещён</div>';
-  else appEl.innerHTML = renderHome();
 }
 
 function renderHome() {
@@ -952,6 +964,21 @@ function renderHome() {
       </section>
     </div>
 
+    <!-- SAMP STATUS SECTION ON HOME -->
+    <div class="card" style="margin-bottom: 24px;">
+      <div class="card-head"><h2>Онлайн сотрудников</h2></div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+        <div id="homeStatusRiley" class="samp-status-box samp-offline">
+          <span class="samp-dot"></span>
+          <span>Riley Blackwood (Загрузка...)</span>
+        </div>
+        <div id="homeStatusMorgan" class="samp-status-box samp-offline">
+          <span class="samp-dot"></span>
+          <span>Morgan Miller (Загрузка...)</span>
+        </div>
+      </div>
+    </div>
+
     <div class="stats-grid">
       <div class="stat-card"><div class="stat-icon">⏱️</div><div class="stat-value">${approvedHours()}</div><div class="stat-label">Часов</div></div>
       <div class="stat-card"><div class="stat-icon">💼</div><div class="stat-value">${state.myReports.filter(r => r.status === 'approved').length}</div><div class="stat-label">Смен</div></div>
@@ -992,6 +1019,13 @@ function renderProfile() {
           ${u.statsLink ? `<a href="${esc(u.statsLink)}" target="_blank" rel="noopener" style="color:var(--blue);">📊 Статистика</a>` : ''}
           ${u.vkLink ? `<a href="${esc(u.vkLink)}" target="_blank" rel="noopener" style="color:#60a5fa;">🔗 ВКонтакте</a>` : ''}
         </div>
+        
+        <!-- SAMP STATUS IN PROFILE -->
+        <div id="profileSampStatus" class="samp-status-box samp-offline" style="margin-top: 15px; width: fit-content;">
+          <span class="samp-dot"></span>
+          <span>Проверка статуса...</span>
+        </div>
+
       </div>
       <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-end;">
         <div class="balance" style="padding:20px 30px; border-radius:16px;">
@@ -1048,6 +1082,13 @@ function renderPublicProfile(uid) {
           ${u.statsLink ? `<a href="${esc(u.statsLink)}" target="_blank" rel="noopener" style="color:var(--blue);">📊 Статистика</a>` : ''}
           ${u.vkLink ? `<a href="${esc(u.vkLink)}" target="_blank" rel="noopener" style="color:#60a5fa;">🔗 ВКонтакте</a>` : ''}
         </div>
+        
+        <!-- SAMP STATUS FOR PUBLIC PROFILE -->
+        <div id="publicSampStatus" class="samp-status-box samp-offline" style="margin-top: 15px; width: fit-content;">
+          <span class="samp-dot"></span>
+          <span>Проверка статуса...</span>
+        </div>
+
       </div>
       <div class="balance" style="padding:20px 30px; border-radius:16px;">
         <span class="balance-label">Очки</span>
@@ -1075,7 +1116,8 @@ function renderReports() {
         ${r.status === 'approved' ? `<span style="color:var(--gold); font-weight:800; font-family:'Oswald';">+${r.points || 0} ОЧКОВ</span>` : ''}
         <span class="report-date">${esc(r.date)} | ${r.hours}ч</span>
       </div>
-      <div class="report-desc">${esc(r.desc)}</div>
+      ${r.title ? `<div style="font-weight:700; color:#fff; margin-bottom:5px;">${esc(r.title)}</div>` : ''}
+      <div class="report-desc">${esc(r.desc || 'Нет описания')}</div>
       ${r.proof ? `<div style="font-size:12px; margin-top:10px;"><a href="${esc(r.proof)}" target="_blank" rel="noopener" style="color:var(--blue); font-weight:600;">🔗 Доказательства</a></div>` : ''}
       ${r.rejectReason ? `<div style="margin-top:10px; padding:8px 12px; background:rgba(239,68,68,.1); border-radius:8px; font-size:13px; color:#fca5a5;">❌ ${esc(r.rejectReason)}</div>` : ''}
     </div>
@@ -1084,19 +1126,29 @@ function renderReports() {
 }
 
 function renderWeekly() {
-  const questsHtml = state.quests.map(q => {
+  const sortedQuests = [...state.quests].sort((a, b) => (b.active === false ? -1 : 1));
+
+  const questsHtml = sortedQuests.map(q => {
     const claim = state.myClaims.find(c => c.questId === q.id);
+    const isActive = q.active !== false;
+
     let action;
-    if (claim) {
+    if (!isActive) {
+      action = `<div style="color:var(--muted); font-weight:800;">🚫 ЗАДАНИЕ ОТКЛЮЧЕНО</div>`;
+    } else if (claim) {
       if (claim.status === 'approved') action = `<div style="color:var(--green); font-weight:800;">✓ ВЫПОЛНЕНО (+${q.reward} очков)</div>`;
       else if (claim.status === 'pending') action = `<div style="color:var(--gold); font-weight:800;">⏳ НА ПРОВЕРКЕ</div>`;
       else action = `<div style="color:var(--red); font-weight:800;">✕ ОТКЛОНЕНО${claim.rejectReason ? ': ' + esc(claim.rejectReason) : ''}</div>`;
     } else {
       action = `<button class="btn-primary" data-action="open-quest" data-id="${esc(q.id)}">Отправить на проверку</button>`;
     }
+
+    const opacityStyle = !isActive ? 'opacity: 0.5; border-color: #334155;' : '';
+    const badge = !isActive ? '<span style="font-size:10px; background:#334155; padding:2px 6px; border-radius:4px; margin-left:8px;">OFF</span>' : '';
+
     return `
-      <div class="quest-card">
-        <div class="quest-title">${esc(q.title)}</div>
+      <div class="quest-card" style="${opacityStyle}">
+        <div class="quest-title">${esc(q.title)} ${badge}</div>
         <div class="quest-desc">${esc(q.desc)}</div>
         <span class="quest-reward">Награда: +${q.reward} очков</span>
         ${action}
@@ -1106,14 +1158,14 @@ function renderWeekly() {
 
   return `
     <h1 style="font-family:'Oswald'; font-size:28px; margin-bottom:24px; letter-spacing:1px;">ЕЖЕНЕДЕЛЬНЫЕ ЗАДАНИЯ</h1>
-    <p style="color:var(--muted); margin-bottom:20px; font-size:14px;">Задания обновляются каждый понедельник.</p>
+    <p style="color:var(--muted); margin-bottom:20px; font-size:14px;">Задания обновляются каждый понедельник. Неактивные задания можно выполнить повторно в следующем цикле.</p>
     <div class="grid-2" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));">
       ${questsHtml}
     </div>
   `;
 }
 
-/* ---------------- РУЛЕТКА ---------------- */
+/* ---------------- ROULETTE ---------------- */
 function cardHTML(prize) {
   const color = prize.rarity === 'legendary' ? 'var(--gold)'
     : prize.rarity === 'epic' ? 'var(--purple)'
@@ -1199,15 +1251,34 @@ async function spinRoulette() {
 
   const winner = pickPrizeWeighted();
   const tape = $('rouletteTape');
+
   if (tape) {
     const slots = [];
-    for (let i = 0; i < 60; i++) slots.push(i === 50 ? winner : PRIZES[Math.floor(Math.random() * PRIZES.length)]);
+    for (let i = 0; i < 60; i++) {
+      slots.push(i === 50 ? winner : PRIZES[Math.floor(Math.random() * PRIZES.length)]);
+    }
+
     tape.innerHTML = slots.map(cardHTML).join('');
+
     tape.style.transition = 'none';
     tape.style.transform = 'translateX(0px)';
+
+    void tape.offsetWidth;
+
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        const targetX = -(50 * 140) + 300;
+        const winningCard = tape.children[50];
+        if (!winningCard) return;
+
+        const containerWidth = tape.parentElement.offsetWidth;
+        const cardLeft = winningCard.offsetLeft;
+        const cardWidth = winningCard.offsetWidth;
+
+        const containerCenter = containerWidth / 2;
+        const cardCenter = cardLeft + (cardWidth / 2);
+
+        const targetX = containerCenter - cardCenter;
+
         tape.style.transition = 'transform 5s cubic-bezier(.14,.72,.16,1)';
         tape.style.transform = `translateX(${targetX}px)`;
       });
@@ -1217,26 +1288,19 @@ async function spinRoulette() {
   setTimeout(async () => {
     if (btn) btn.disabled = false;
     rouletteSpinning = false;
-    rouletteResult = winner; // сохраняем результат
+    rouletteResult = winner;
 
     try {
       await addDoc(collection(db, 'rouletteHistory'), {
-        uid: state.me.uid,
-        userName: state.me.name,
-        prizeName: winner.name,
-        prizeRarity: winner.rarity,
-        createdAt: Date.now()
+        uid: state.me.uid, userName: state.me.name,
+        prizeName: winner.name, prizeRarity: winner.rarity, createdAt: Date.now()
       });
       await addDoc(collection(db, 'prizes'), {
-        uid: state.me.uid,
-        userName: state.me.name,
-        prizeName: winner.name,
-        status: 'pending',
-        createdAt: Date.now()
+        uid: state.me.uid, userName: state.me.name,
+        prizeName: winner.name, status: 'pending', createdAt: Date.now()
       });
     } catch (e) { console.error(e); }
 
-    // Если мы всё ещё на странице рулетки — показать модалку
     if (window.location.hash === '#roulette' || !window.location.hash) {
       showPrizeModal(winner);
       rouletteResult = null;
@@ -1258,23 +1322,17 @@ function showPrizeModal(prize) {
 
   confetti({
     particleCount: 200, spread: 90, origin: { y: 0.6 },
-    colors: prize.rarity === 'legendary'
-      ? ['#fbbf24', '#fff', '#f59e0b']
-      : prize.rarity === 'epic'
-      ? ['#a855f7', '#c084fc', '#fff']
+    colors: prize.rarity === 'legendary' ? ['#fbbf24', '#fff', '#f59e0b']
+      : prize.rarity === 'epic' ? ['#a855f7', '#c084fc', '#fff']
       : ['#3b82f6', '#60a5fa', '#fff']
   });
 }
 
-function closePrizeModal() {
-  $('prizeOverlay').classList.remove('open');
-}
+function closePrizeModal() { $('prizeOverlay').classList.remove('open'); }
 
-/* ---------------- АДМИН ---------------- */
+/* ---------------- ADMIN ---------------- */
 function renderAdmin() {
-  if (currentProfileView) {
-    return renderPublicProfile(currentProfileView);
-  }
+  if (currentProfileView) return renderPublicProfile(currentProfileView);
 
   const tabs = state.isAdmin
     ? [['users', 'Пользователи'], ['reports', 'Отчёты'], ['weekly', 'Задания'], ['prizes', 'Призы'], ['ranks', 'Звания']]
@@ -1360,7 +1418,7 @@ function adminReports() {
     <div class="admin-item">
       <div class="admin-info">
         <div class="admin-name">${esc(r.userName)} <span class="report-type">${esc(r.type)}</span></div>
-        <div class="admin-sub">${esc(r.date)} | ${r.hours}ч | ${esc(r.desc)}</div>
+        <div class="admin-sub">${esc(r.date)} | ${r.hours}ч | ${esc(r.desc || '')}</div>
         ${r.proof ? `<div style="font-size:12px; margin-top:5px;"><a href="${esc(r.proof)}" target="_blank" style="color:var(--blue)">🔗 Доказательства</a></div>` : ''}
       </div>
       <div class="admin-actions">
@@ -1386,15 +1444,23 @@ function adminWeekly() {
       <button class="btn-primary" style="margin-top:15px;" data-action="create-quest">Создать</button>
     </div>` : '';
 
-  const activeQuests = state.quests.map(q => `
-    <div class="admin-item">
+    const activeQuests = state.quests.map(q => {
+    const isActive = q.active !== false;
+    const btnText = isActive ? 'Выключить' : 'Включить';
+    const btnClass = isActive ? 'btn-danger' : 'btn-primary';
+
+    return `
+    <div class="admin-item" style="${!isActive ? 'opacity:0.6;' : ''}">
       <div class="admin-info">
-        <div class="admin-name">${esc(q.title)}</div>
+        <div class="admin-name">${esc(q.title)} ${!isActive ? '(Выкл)' : ''}</div>
         <div class="admin-sub">${esc(q.desc)} | Награда: ${q.reward} очков</div>
       </div>
-      ${state.isAdmin ? `<button class="btn-danger btn-sm" data-action="delete-quest" data-id="${esc(q.id)}">Удалить</button>` : ''}
+      <div class="admin-actions">
+        <button class="${btnClass} btn-sm" data-action="toggle-quest" data-id="${esc(q.id)}">${btnText}</button>
+        ${state.isAdmin ? `<button class="btn-danger btn-sm" data-action="delete-quest" data-id="${esc(q.id)}">Удалить</button>` : ''}
+      </div>
     </div>
-  `).join('') || '<div class="empty">Заданий на этой неделе нет</div>';
+  `}).join('') || '<div class="empty">Заданий на этой неделе нет</div>';
 
   const claims = state.pendingClaims.map(c => `
     <div class="admin-item" style="border-color:var(--gold);">
@@ -1458,7 +1524,7 @@ function adminRanks() {
   return `<div class="card-head"><h2>Заявки на повышение (${state.rankRequests.length})</h2></div>${html}`;
 }
 
-/* ---------------- ДЕЙСТВИЯ ---------------- */
+/* ---------------- ACTIONS ---------------- */
 async function approveUser(uid) {
   try {
     await updateDoc(doc(db, 'users', uid), { status: 'approved', approvedAt: Date.now() });
@@ -1524,7 +1590,7 @@ async function createQuest() {
   if (!title || !desc || !reward || reward <= 0) return toast('Заполни все поля корректно', 'err');
   try {
     await addDoc(collection(db, 'quests'), {
-      title, desc, reward, week: weekKey(), createdAt: Date.now(), author: state.me.name
+      title, desc, reward, week: weekKey(), createdAt: Date.now(), author: state.me.name, active: true
     });
     notifyVK(`🎯 Создано задание: ${title} (+${reward})`);
     toast('Задание создано', 'success');
@@ -1592,7 +1658,7 @@ async function rejectRank(id, name) {
   });
 }
 
-/* ---------------- REJECT REASON ---------------- */
+/* ---------------- LOGIC HELPERS ---------------- */
 function openRejectModal(onConfirm) {
   rejectContext = onConfirm;
   $('rejectReason').value = '';
@@ -1607,7 +1673,6 @@ function openRejectModal(onConfirm) {
   };
 }
 
-/* ---------------- AVATAR ---------------- */
 function openAvatarModal() {
   $('avatarUrl').value = state.me.avatar || '';
   $('avatarModal').classList.add('open');
@@ -1627,14 +1692,33 @@ async function saveAvatar(e) {
   } catch (err) { toast('Ошибка: ' + err.message, 'err'); }
 }
 
-/* ---------------- МОДАЛКИ ---------------- */
 function openModal(id) { $(id).classList.add('open'); }
 function closeModal(id) { $(id).classList.remove('open'); }
 
 function openReportModal() {
   $('rDate').value = localDateStr(new Date());
+  $('rType').value = 'Участие в активности';
+  updateReportFields(); // Trigger field update
   openModal('reportModal');
 }
+
+function updateReportFields() {
+  const type = $('rType').value;
+  const descGroup = $('descGroup');
+  const dynamicFields = $('dynamicReportFields');
+
+  if (type === 'Участие в активности') {
+    descGroup.classList.add('hidden');
+    dynamicFields.classList.add('hidden');
+  } else if (type === 'Другое') {
+    descGroup.classList.remove('hidden');
+    dynamicFields.classList.remove('hidden');
+  } else {
+    descGroup.classList.remove('hidden');
+    dynamicFields.classList.add('hidden');
+  }
+}
+
 function openRankModal() { openModal('rankModal'); }
 
 function openSubmitQuestModal(questId) {
@@ -1657,20 +1741,33 @@ async function submitReport(e) {
   e.preventDefault();
   const hours = calcHours($('rStart').value, $('rEnd').value);
   if (hours <= 0) return toast('Ошибка во времени', 'err');
+
+  const type = $('rType').value;
+  let desc = '';
+  let title = '';
+
+  if (type !== 'Участие в активности') {
+    desc = $('rDesc').value.trim();
+    if (!desc) return toast('Заполни описание', 'err');
+  }
+
+  if (type === 'Другое') {
+    title = $('rTitle').value.trim();
+    if (!title) return toast('Укажи заголовок', 'err');
+  }
+
   const btn = $('reportSubmitBtn');
   if (btn) btn.disabled = true;
   try {
     await addDoc(collection(db, 'reports'), {
-      uid: state.me.uid,
-      userName: state.me.name,
+      uid: state.me.uid, userName: state.me.name,
       date: $('rDate').value,
       hours: Math.round(hours * 100) / 100,
-      type: $('rType').value,
-      desc: $('rDesc').value.trim(),
+      type: type,
+      title: title,
+      desc: desc,
       proof: $('rProof').value.trim(),
-      points: 0,
-      status: 'pending',
-      createdAt: Date.now()
+      points: 0, status: 'pending', createdAt: Date.now()
     });
     closeModal('reportModal');
     $('reportForm').reset();
@@ -1691,14 +1788,9 @@ async function submitQuestProof(e) {
   if (!proof) return toast('Введи ссылку', 'err');
   try {
     await addDoc(collection(db, 'claims'), {
-      uid: state.me.uid,
-      userName: state.me.name,
-      questId: currentQuestToSubmit.id,
-      questTitle: currentQuestToSubmit.title,
-      reward: currentQuestToSubmit.reward,
-      proof,
-      status: 'pending',
-      createdAt: Date.now()
+      uid: state.me.uid, userName: state.me.name,
+      questId: currentQuestToSubmit.id, questTitle: currentQuestToSubmit.title,
+      reward: currentQuestToSubmit.reward, proof, status: 'pending', createdAt: Date.now()
     });
     closeModal('submitQuestModal');
     toast('Задание отправлено на проверку', 'success');
@@ -1711,13 +1803,9 @@ async function submitRankChange(e) {
   e.preventDefault();
   try {
     await addDoc(collection(db, 'rankRequests'), {
-      uid: state.me.uid,
-      userName: state.me.name,
-      currentRank: state.me.rank || '-',
-      newRank: $('reqRank').value,
-      proof: $('reqProof').value.trim(),
-      status: 'pending',
-      createdAt: Date.now()
+      uid: state.me.uid, userName: state.me.name,
+      currentRank: state.me.rank || '-', newRank: $('reqRank').value,
+      proof: $('reqProof').value.trim(), status: 'pending', createdAt: Date.now()
     });
     closeModal('rankModal');
     toast('Заявка на звание отправлена', 'success');
@@ -1726,7 +1814,103 @@ async function submitRankChange(e) {
   } catch (err) { toast('Ошибка: ' + err.message, 'err'); }
 }
 
-/* ---------------- ДЕЛЕГИРОВАНИЕ ---------------- */
+/* ---------------- WEEKLY LOGIC ---------------- */
+async function toggleQuest(id) {
+  const q = state.quests.find(x => x.id === id);
+  if (!q) return;
+  try {
+    const newStatus = q.active === false ? true : false;
+    await updateDoc(doc(db, 'quests', id), { active: newStatus });
+    toast(`Задание ${newStatus ? 'включено' : 'выключено'}`, 'gold');
+    await reload();
+  } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
+}
+
+async function checkWeeklyReset() {
+  const today = new Date();
+  const dayOfWeek = today.getDay();
+  const lastReset = localStorage.getItem('lvpd_last_reset');
+  const todayStr = localDateStr(today);
+
+  if (dayOfWeek === 1 && lastReset !== todayStr) {
+    try {
+      const qSnap = await getDocs(collection(db, 'quests'));
+      const batch = writeBatch(db);
+      qSnap.docs.forEach((docSnapshot) => {
+        batch.delete(doc(db, 'quests', docSnapshot.id));
+      });
+      if (!qSnap.empty) {
+        await batch.commit();
+        toast('🗓️ Старые задания удалены. Неделя началась!', 'success');
+      }
+      localStorage.setItem('lvpd_last_reset', todayStr);
+      await reload();
+    } catch (e) { console.error('Ошибка очистки:', e); }
+  }
+}
+
+/* ---------------- MUSIC PLAYER ---------------- */
+const bgMusic = $('bgMusic');
+const playBtn = $('playBtn');
+const volSlider = $('volSlider');
+
+bgMusic.volume = 0.3;
+
+playBtn.addEventListener('click', () => {
+  if (bgMusic.paused) {
+    bgMusic.play().then(() => {
+      playBtn.textContent = '🔊';
+    }).catch(e => console.log("Autoplay blocked", e));
+  } else {
+    bgMusic.pause();
+    playBtn.textContent = '🔇';
+  }
+});
+
+volSlider.addEventListener('input', (e) => {
+  bgMusic.volume = e.target.value;
+  playBtn.textContent = bgMusic.volume > 0 ? '🔊' : '🔇';
+});
+
+/* ---------------- SAMP STATUS INTEGRATION ---------------- */
+const LOCAL_API_URL = 'http://localhost:3000/api/players';
+
+async function updateSampStatus(nickname, elementId) {
+  const el = document.getElementById(elementId);
+  if (!el || !nickname) return;
+
+  try {
+    const response = await fetch(LOCAL_API_URL);
+    if (!response.ok) throw new Error('API error');
+    
+    const players = await response.json();
+    const normalizedSearch = nickname.toLowerCase().replace(/ /g, '_');
+    
+    // Ищем игрока в массиве
+    const player = players.find(p => 
+      p.name.toLowerCase().replace(/ /g, '_') === normalizedSearch
+    );
+
+    if (player) {
+      el.className = 'samp-status-box samp-online';
+      el.innerHTML = `
+        <span class="samp-dot"></span>
+        <span>В ИГРЕ | ID: ${player.id} | LVL: ${player.score} | Ping: ${player.ping}</span>
+      `;
+    } else {
+      el.className = 'samp-status-box samp-offline';
+      el.innerHTML = `
+        <span class="samp-dot"></span>
+        <span>ОФФЛАЙН</span>
+      `;
+    }
+  } catch (e) {
+    el.className = 'samp-status-box samp-offline';
+    el.innerHTML = `<span class="samp-dot"></span><span>API недоступен</span>`;
+  }
+}
+
+/* ---------------- EVENT LISTENERS ---------------- */
 document.addEventListener('click', (e) => {
   const tab = e.target.closest('.auth-tab');
   if (tab) { switchAuthTab(tab.dataset.tab); return; }
@@ -1762,15 +1946,16 @@ document.addEventListener('click', (e) => {
   if (action === 'spin') return spinRoulette();
   if (action === 'close-prize') return closePrizeModal();
   if (action === 'close-modal') return closeModal(el.dataset.modal);
+  if (action === 'toggle-quest') return toggleQuest(id);
 });
 
-/* ---------------- INIT ---------------- */
 $('loginForm').addEventListener('submit', handleLogin);
 $('registerForm').addEventListener('submit', handleRegister);
 $('reportForm').addEventListener('submit', submitReport);
 $('questForm').addEventListener('submit', submitQuestProof);
 $('rankForm').addEventListener('submit', submitRankChange);
 $('avatarForm').addEventListener('submit', saveAvatar);
+$('rType').addEventListener('change', updateReportFields);
 
 $('regRank').innerHTML = RANKS.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
 $('reqRank').innerHTML = RANKS.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
@@ -1780,7 +1965,36 @@ window.addEventListener('hashchange', () => {
   reload();
 });
 
+checkWeeklyReset();
 if (!window.location.hash) window.location.hash = '#home';
+
+// Запуск проверки статуса после рендера страницы
+setTimeout(() => {
+  if (state.me) {
+    // На главной всегда проверяем Riley и Morgan
+    updateSampStatus('Riley Blackwood', 'homeStatusRiley');
+    updateSampStatus('Morgan Miller', 'homeStatusMorgan');
+    
+    // Если открыт профиль текущего пользователя
+    if (window.location.hash === '#profile') {
+      updateSampStatus(state.me.name, 'profileSampStatus');
+    }
+  }
+}, 1000);
+
+// Следим за хешем, чтобы обновлять статус в профиле при переходе
+const originalHashChange = window.onhashchange;
+window.addEventListener('hashchange', () => {
+  setTimeout(() => {
+    if (window.location.hash === '#profile' && state.me) {
+      updateSampStatus(state.me.name, 'profileSampStatus');
+    } else if (window.location.hash === '#home') {
+      updateSampStatus('Riley Blackwood', 'homeStatusRiley');
+      updateSampStatus('Morgan Miller', 'homeStatusMorgan');
+    }
+  }, 500);
+});
+
 </script>
 </body>
 </html>
