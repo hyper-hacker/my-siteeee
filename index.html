@@ -1934,37 +1934,46 @@ if (!window.location.hash) window.location.hash = '#home';
 <!-- НИЖНИЙ СКРИПТ ДОЛЖЕН БЫТЬ ТОЛЬКО ЗДЕСЬ -->
 <script>
 /* ---------------- SAMP STATUS INTEGRATION ---------------- */
-const STATUS_API_URL = 'http://localhost:3000/api/status';
+// Читаем файл прямо с GitHub
+const STATUS_API_URL = 'https://raw.githubusercontent.com/skisasa56-max/my-siteeee/main/status.json';
 
-// Нормализация ника для поиска
 function normalizeNick(nick) {
     if (!nick) return '';
     return nick
         .toLowerCase()
-        .replace(/\{[^}]*\}/g, '')        // убираем {snw2}, {fleu}
-        .replace(/[^\w\sа-яё]/gi, '')     // убираем эмодзи и спецсимволы
-        .replace(/\s+/g, '_')             // пробелы -> _
-        .replace(/_+/g, '_')              // убираем двойные подчёркивания
-        .replace(/^_+|_+$/g, '')          // убираем _ в начале и в конце
+        .replace(/\{[^}]*\}/g, '')
+        .replace(/[^\w\sа-яё]/gi, '')
+        .replace(/\s+/g, '_')
+        .replace(/_+/g, '_')
+        .replace(/^_+|_+$/g, '')
         .trim();
 }
 
-// Форматирование ника для отображения
 function formatNick(nick) {
     if (!nick) return '';
     return nick
-        .replace(/\{[^}]*\}/g, '')        // убираем {snw2}
-        .replace(/[^\w\sа-яёА-ЯЁ.\-]/gi, '') // убираем эмодзи
-        .replace(/_/g, ' ')               // _ -> пробел
+        .replace(/\{[^}]*\}/g, '')
+        .replace(/[^\w\sа-яёА-ЯЁ.\-]/gi, '')
+        .replace(/_/g, ' ')
         .trim();
 }
 
-// Получить звание игрока из базы сайта (если есть)
-function getPlayerRank(nickname) {
+function getPlayerUID(nickname) {
     if (typeof state === 'undefined' || !Array.isArray(state.users)) return null;
     const norm = normalizeNick(nickname);
     const user = state.users.find(u => u.name && normalizeNick(u.name) === norm);
-    return user ? user.rank : null;
+    return user ? user.uid : null;
+}
+
+function openPlayerProfile(nickname) {
+    const uid = getPlayerUID(nickname);
+    if (uid && typeof window.render === 'function') {
+        window.currentProfileView = uid;
+        window.location.hash = '#admin';
+        window.render();
+    } else {
+        console.warn('[SAMP] Не удалось найти UID для:', nickname);
+    }
 }
 
 async function updateSampStatus(nickname, elementId) {
@@ -1972,51 +1981,33 @@ async function updateSampStatus(nickname, elementId) {
     if (!el || !nickname) return;
 
     try {
-        const response = await fetch(STATUS_API_URL, { cache: 'no-store' });
+        // Добавляем ?t=... чтобы браузер не кэшировал файл с GitHub
+        const response = await fetch(STATUS_API_URL + '?t=' + Date.now(), { cache: 'no-store' });
         if (!response.ok) throw new Error('API недоступен');
 
         const players = await response.json();
         const searchNorm = normalizeNick(nickname);
 
-        console.log(`[SAMP] Ищем: "${nickname}" -> нормализовано: "${searchNorm}"`);
-        console.log(`[SAMP] Всего игроков в API: ${Object.keys(players).length}`);
-
-        // Ищем игрока по нормализованному нику
         let found = null;
         for (const id in players) {
             const p = players[id];
-            if (p && p.name) {
-                const pNorm = normalizeNick(p.name);
-                if (pNorm === searchNorm) {
-                    found = { id: id, name: p.name, score: p.score, ping: p.ping };
-                    console.log(`[SAMP] НАЙДЕН: "${p.name}" -> нормализовано: "${pNorm}" (ID=${id})`);
-                    break;
-                }
+            if (p && p.name && normalizeNick(p.name) === searchNorm) {
+                found = { id: id, name: p.name, score: p.score, ping: p.ping };
+                break;
             }
         }
-
-        if (!found) {
-            console.log(`[SAMP] НЕ НАЙДЕН: "${nickname}" (норм: "${searchNorm}")`);
-            // Выведем все ники содержащие "morgan" для диагностики
-            for (const id in players) {
-                const p = players[id];
-                if (p && p.name && p.name.toLowerCase().includes('morgan')) {
-                    console.log(`[SAMP] Подозрительный: ID=${id}, name="${p.name}", норм="${normalizeNick(p.name)}"`);
-                }
-            }
-        }
-
-        // Получаем звание из базы сайта (может быть null)
-        const rank = getPlayerRank(nickname);
 
         if (found) {
+            const displayName = formatNick(found.name);
+            const uid = getPlayerUID(nickname);
+            const clickHandler = uid ? `onclick="openPlayerProfile('${nickname}')"` : '';
+            const cursorStyle = uid ? 'cursor: pointer; text-decoration: underline;' : '';
+
             el.className = 'samp-status-box samp-online';
             el.style.display = 'flex';
-            const displayName = formatNick(found.name);
-            const rankText = rank ? ` | ${rank}` : '';
             el.innerHTML = `
                 <span class="samp-dot"></span>
-                <span>${displayName}${rankText} | ID: ${found.id}</span>
+                <span style="${cursorStyle}" ${clickHandler}>${displayName} | ID: ${found.id}</span>
             `;
         } else {
             el.className = 'samp-status-box samp-offline';
@@ -2034,7 +2025,6 @@ async function updateSampStatus(nickname, elementId) {
     }
 }
 
-// Обновление всех статусов
 function updateAllStatuses() {
     const rileyEl = document.getElementById('homeStatusRiley');
     const morganEl = document.getElementById('homeStatusMorgan');
@@ -2047,7 +2037,6 @@ function updateAllStatuses() {
     }
 }
 
-// Ждём появления элементов
 function waitForElementsAndCheck() {
     const rileyEl = document.getElementById('homeStatusRiley');
     const morganEl = document.getElementById('homeStatusMorgan');
@@ -2059,14 +2048,11 @@ function waitForElementsAndCheck() {
     }
 }
 
-// Первый запуск
 setTimeout(() => {
     waitForElementsAndCheck();
-    // Автообновление каждые 60 секунд
     setInterval(updateAllStatuses, 60000);
 }, 1500);
 
-// Обновление при смене вкладки
 window.addEventListener('hashchange', () => {
     setTimeout(updateAllStatuses, 1000);
 });
