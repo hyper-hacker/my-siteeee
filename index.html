@@ -199,16 +199,16 @@
   .prize-close { margin-top: 10px; }
 
   /* SAMP STATUS STYLES */
-  .samp-status-box { 
-    margin-top: 15px; padding: 12px; border-radius: 10px; 
+  .samp-status-box {
+    margin-top: 15px; padding: 12px; border-radius: 10px;
     display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px;
   }
-  .samp-online { 
-    background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--green); 
+  .samp-online {
+    background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--green);
     box-shadow: 0 0 15px rgba(16, 185, 129, 0.1);
   }
-  .samp-offline { 
-    background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.3); color: var(--muted); 
+  .samp-offline {
+    background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.3); color: var(--muted);
   }
   .samp-dot { width: 8px; height: 8px; border-radius: 50%; }
   .samp-online .samp-dot { background: var(--green); box-shadow: 0 0 10px var(--green); }
@@ -325,8 +325,8 @@
 </div>
 
 <!-- BACKGROUND MUSIC -->
-<audio id="bgMusic" loop>
-  <source src="https://cdn.pixabay.com/download/audio/2022/03/24/audio_0772a976f8.mp3?filename=cyberpunk-city-110237.mp3" type="audio/mpeg">
+<audio id="bgMusic" loop crossorigin="anonymous">
+  <source src="https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3" type="audio/mpeg">
 </audio>
 
 <div class="toast" id="toast"></div>
@@ -1019,7 +1019,7 @@ function renderProfile() {
           ${u.statsLink ? `<a href="${esc(u.statsLink)}" target="_blank" rel="noopener" style="color:var(--blue);">📊 Статистика</a>` : ''}
           ${u.vkLink ? `<a href="${esc(u.vkLink)}" target="_blank" rel="noopener" style="color:#60a5fa;">🔗 ВКонтакте</a>` : ''}
         </div>
-        
+
         <!-- SAMP STATUS IN PROFILE -->
         <div id="profileSampStatus" class="samp-status-box samp-offline" style="margin-top: 15px; width: fit-content;">
           <span class="samp-dot"></span>
@@ -1082,7 +1082,7 @@ function renderPublicProfile(uid) {
           ${u.statsLink ? `<a href="${esc(u.statsLink)}" target="_blank" rel="noopener" style="color:var(--blue);">📊 Статистика</a>` : ''}
           ${u.vkLink ? `<a href="${esc(u.vkLink)}" target="_blank" rel="noopener" style="color:#60a5fa;">🔗 ВКонтакте</a>` : ''}
         </div>
-        
+
         <!-- SAMP STATUS FOR PUBLIC PROFILE -->
         <div id="publicSampStatus" class="samp-status-box samp-offline" style="margin-top: 15px; width: fit-content;">
           <span class="samp-dot"></span>
@@ -1872,44 +1872,6 @@ volSlider.addEventListener('input', (e) => {
   playBtn.textContent = bgMusic.volume > 0 ? '🔊' : '🔇';
 });
 
-/* ---------------- SAMP STATUS INTEGRATION ---------------- */
-const LOCAL_API_URL = 'http://localhost:3000/api/players';
-
-async function updateSampStatus(nickname, elementId) {
-  const el = document.getElementById(elementId);
-  if (!el || !nickname) return;
-
-  try {
-    const response = await fetch(LOCAL_API_URL);
-    if (!response.ok) throw new Error('API error');
-    
-    const players = await response.json();
-    const normalizedSearch = nickname.toLowerCase().replace(/ /g, '_');
-    
-    // Ищем игрока в массиве
-    const player = players.find(p => 
-      p.name.toLowerCase().replace(/ /g, '_') === normalizedSearch
-    );
-
-    if (player) {
-      el.className = 'samp-status-box samp-online';
-      el.innerHTML = `
-        <span class="samp-dot"></span>
-        <span>В ИГРЕ | ID: ${player.id} | LVL: ${player.score} | Ping: ${player.ping}</span>
-      `;
-    } else {
-      el.className = 'samp-status-box samp-offline';
-      el.innerHTML = `
-        <span class="samp-dot"></span>
-        <span>ОФФЛАЙН</span>
-      `;
-    }
-  } catch (e) {
-    el.className = 'samp-status-box samp-offline';
-    el.innerHTML = `<span class="samp-dot"></span><span>API недоступен</span>`;
-  }
-}
-
 /* ---------------- EVENT LISTENERS ---------------- */
 document.addEventListener('click', (e) => {
   const tab = e.target.closest('.auth-tab');
@@ -1967,34 +1929,148 @@ window.addEventListener('hashchange', () => {
 
 checkWeeklyReset();
 if (!window.location.hash) window.location.hash = '#home';
-
-// Запуск проверки статуса после рендера страницы
-setTimeout(() => {
-  if (state.me) {
-    // На главной всегда проверяем Riley и Morgan
-    updateSampStatus('Riley Blackwood', 'homeStatusRiley');
-    updateSampStatus('Morgan Miller', 'homeStatusMorgan');
-    
-    // Если открыт профиль текущего пользователя
-    if (window.location.hash === '#profile') {
-      updateSampStatus(state.me.name, 'profileSampStatus');
-    }
-  }
-}, 1000);
-
-// Следим за хешем, чтобы обновлять статус в профиле при переходе
-const originalHashChange = window.onhashchange;
-window.addEventListener('hashchange', () => {
-  setTimeout(() => {
-    if (window.location.hash === '#profile' && state.me) {
-      updateSampStatus(state.me.name, 'profileSampStatus');
-    } else if (window.location.hash === '#home') {
-      updateSampStatus('Riley Blackwood', 'homeStatusRiley');
-      updateSampStatus('Morgan Miller', 'homeStatusMorgan');
-    }
-  }, 500);
-});
-
 </script>
+
+<!-- НИЖНИЙ СКРИПТ ДОЛЖЕН БЫТЬ ТОЛЬКО ЗДЕСЬ -->
+<script>
+/* ---------------- SAMP STATUS INTEGRATION ---------------- */
+const STATUS_API_URL = 'http://localhost:3000/api/status';
+
+// Нормализация ника для поиска
+function normalizeNick(nick) {
+    if (!nick) return '';
+    return nick
+        .toLowerCase()
+        .replace(/\{[^}]*\}/g, '')        // убираем {snw2}, {fleu}
+        .replace(/[^\w\sа-яё]/gi, '')     // убираем эмодзи и спецсимволы
+        .replace(/\s+/g, '_')             // пробелы -> _
+        .replace(/_+/g, '_')              // убираем двойные подчёркивания
+        .replace(/^_+|_+$/g, '')          // убираем _ в начале и в конце
+        .trim();
+}
+
+// Форматирование ника для отображения
+function formatNick(nick) {
+    if (!nick) return '';
+    return nick
+        .replace(/\{[^}]*\}/g, '')        // убираем {snw2}
+        .replace(/[^\w\sа-яёА-ЯЁ.\-]/gi, '') // убираем эмодзи
+        .replace(/_/g, ' ')               // _ -> пробел
+        .trim();
+}
+
+// Получить звание игрока из базы сайта (если есть)
+function getPlayerRank(nickname) {
+    if (typeof state === 'undefined' || !Array.isArray(state.users)) return null;
+    const norm = normalizeNick(nickname);
+    const user = state.users.find(u => u.name && normalizeNick(u.name) === norm);
+    return user ? user.rank : null;
+}
+
+async function updateSampStatus(nickname, elementId) {
+    const el = document.getElementById(elementId);
+    if (!el || !nickname) return;
+
+    try {
+        const response = await fetch(STATUS_API_URL, { cache: 'no-store' });
+        if (!response.ok) throw new Error('API недоступен');
+
+        const players = await response.json();
+        const searchNorm = normalizeNick(nickname);
+
+        console.log(`[SAMP] Ищем: "${nickname}" -> нормализовано: "${searchNorm}"`);
+        console.log(`[SAMP] Всего игроков в API: ${Object.keys(players).length}`);
+
+        // Ищем игрока по нормализованному нику
+        let found = null;
+        for (const id in players) {
+            const p = players[id];
+            if (p && p.name) {
+                const pNorm = normalizeNick(p.name);
+                if (pNorm === searchNorm) {
+                    found = { id: id, name: p.name, score: p.score, ping: p.ping };
+                    console.log(`[SAMP] НАЙДЕН: "${p.name}" -> нормализовано: "${pNorm}" (ID=${id})`);
+                    break;
+                }
+            }
+        }
+
+        if (!found) {
+            console.log(`[SAMP] НЕ НАЙДЕН: "${nickname}" (норм: "${searchNorm}")`);
+            // Выведем все ники содержащие "morgan" для диагностики
+            for (const id in players) {
+                const p = players[id];
+                if (p && p.name && p.name.toLowerCase().includes('morgan')) {
+                    console.log(`[SAMP] Подозрительный: ID=${id}, name="${p.name}", норм="${normalizeNick(p.name)}"`);
+                }
+            }
+        }
+
+        // Получаем звание из базы сайта (может быть null)
+        const rank = getPlayerRank(nickname);
+
+        if (found) {
+            el.className = 'samp-status-box samp-online';
+            el.style.display = 'flex';
+            const displayName = formatNick(found.name);
+            const rankText = rank ? ` | ${rank}` : '';
+            el.innerHTML = `
+                <span class="samp-dot"></span>
+                <span>${displayName}${rankText} | ID: ${found.id}</span>
+            `;
+        } else {
+            el.className = 'samp-status-box samp-offline';
+            el.style.display = 'flex';
+            el.innerHTML = `
+                <span class="samp-dot"></span>
+                <span>ОФФЛАЙН</span>
+            `;
+        }
+    } catch (e) {
+        el.className = 'samp-status-box samp-offline';
+        el.style.display = 'flex';
+        el.innerHTML = `<span class="samp-dot"></span><span>API не отвечает</span>`;
+        console.error('[SAMP] Ошибка:', e);
+    }
+}
+
+// Обновление всех статусов
+function updateAllStatuses() {
+    const rileyEl = document.getElementById('homeStatusRiley');
+    const morganEl = document.getElementById('homeStatusMorgan');
+
+    if (rileyEl) updateSampStatus('Riley Blackwood', 'homeStatusRiley');
+    if (morganEl) updateSampStatus('Morgan Miller', 'homeStatusMorgan');
+
+    if (window.location.hash === '#profile' && typeof state !== 'undefined' && state.me) {
+        updateSampStatus(state.me.name, 'profileSampStatus');
+    }
+}
+
+// Ждём появления элементов
+function waitForElementsAndCheck() {
+    const rileyEl = document.getElementById('homeStatusRiley');
+    const morganEl = document.getElementById('homeStatusMorgan');
+
+    if (rileyEl || morganEl) {
+        updateAllStatuses();
+    } else {
+        setTimeout(waitForElementsAndCheck, 500);
+    }
+}
+
+// Первый запуск
+setTimeout(() => {
+    waitForElementsAndCheck();
+    // Автообновление каждые 60 секунд
+    setInterval(updateAllStatuses, 60000);
+}, 1500);
+
+// Обновление при смене вкладки
+window.addEventListener('hashchange', () => {
+    setTimeout(updateAllStatuses, 1000);
+});
+</script>
+
 </body>
 </html>
