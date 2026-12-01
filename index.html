@@ -77,8 +77,9 @@
   .balance { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; padding: 6px 16px; border-radius: 12px; background: linear-gradient(180deg, rgba(251,191,36,0.15), rgba(251,191,36,0.05)); border: 1px solid rgba(251,191,36,0.3); box-shadow: 0 0 15px rgba(251,191,36,0.1); }
   .balance-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--gold); font-weight: 800; }
   .balance-value { font-family: 'Oswald', sans-serif; font-size: 20px; font-weight: 700; color: var(--gold); text-shadow: 0 0 10px rgba(251,191,36,0.4); }
-  .avatar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-family: 'Oswald', sans-serif; font-size: 16px; background: var(--panel-solid); border: 2px solid var(--border); color: var(--text); transition: 0.3s; cursor: pointer; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-family: 'Oswald', sans-serif; font-size: 16px; background: var(--panel-solid); border: 2px solid var(--border); color: var(--text); transition: 0.3s; cursor: pointer; overflow: hidden; }
   .avatar:hover { border-color: var(--blue); box-shadow: 0 0 15px rgba(59,130,246,0.4); }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
   .badge-creator { background: linear-gradient(90deg, #fbbf24, #fff, #fbbf24); -webkit-background-clip: text; background-clip: text; color: transparent; font-family: 'Oswald', sans-serif; font-weight: 700; text-shadow: 0 0 20px rgba(251,191,36,.6); letter-spacing: 1px; }
   .badge-moderator { color: #d8b4fe; font-family: 'Oswald', sans-serif; font-weight: 700; text-shadow: 0 0 15px rgba(168,85,247,.5); letter-spacing: 1px; }
@@ -183,6 +184,37 @@
   .empty { color: var(--muted); font-size: 14px; padding: 10px 0; }
   .hidden { display: none !important; }
   .setup-code { background: rgba(0,0,0,.6); border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-family: monospace; font-size: 12px; color: #93c5fd; overflow-x: auto; white-space: pre; margin-top: 12px; }
+  .profile-card { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+  .profile-avatar { width: 90px; height: 90px; border-radius: 50%; display: grid; place-items: center; font-family: 'Oswald', sans-serif; font-size: 30px; background: var(--panel-solid); border: 3px solid var(--border); overflow: hidden; }
+  .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* ПРИЗОВАЯ МОДАЛКА НА ВЕСЬ ЭКРАН */
+  .prize-overlay {
+    position: fixed; inset: 0; z-index: 300;
+    background: rgba(0,0,0,0.92);
+    display: none; align-items: center; justify-content: center;
+    flex-direction: column; padding: 20px;
+    animation: prizeFade 0.5s ease;
+  }
+  .prize-overlay.open { display: flex; }
+  @keyframes prizeFade { from { opacity: 0; } to { opacity: 1; } }
+  .prize-box {
+    text-align: center; max-width: 500px; width: 100%;
+    background: linear-gradient(180deg, rgba(20,30,50,0.95), rgba(10,15,25,0.98));
+    border: 2px solid var(--gold);
+    border-radius: 24px; padding: 40px 30px;
+    box-shadow: 0 0 80px rgba(251,191,36,0.4), inset 0 0 40px rgba(251,191,36,0.05);
+    animation: prizePop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes prizePop { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .prize-icon-big { font-size: 80px; margin-bottom: 15px; animation: prizeBounce 0.8s ease infinite alternate; }
+  @keyframes prizeBounce { from { transform: translateY(0) scale(1); } to { transform: translateY(-10px) scale(1.05); } }
+  .prize-name-big { font-family: 'Oswald', sans-serif; font-size: 36px; font-weight: 700; color: var(--gold); letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 0 30px rgba(251,191,36,0.8); margin-bottom: 10px; }
+  .prize-rarity-big { font-family: 'Oswald', sans-serif; font-size: 16px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 25px; }
+  .prize-rarity-big.legendary { color: #fbbf24; }
+  .prize-rarity-big.epic { color: #a855f7; }
+  .prize-rarity-big.rare { color: #3b82f6; }
+  .prize-close { margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -198,16 +230,8 @@
     <h2 style="font-family:'Oswald'; color:var(--red); margin-bottom:14px; letter-spacing:1px;">FIREBASE НЕ НАСТРОЕН</h2>
     <p style="font-size:14px; color:var(--muted); line-height:1.6;">
       В файле <b>index.html</b> найди блок <code>const firebaseConfig = &#123; ... &#125;</code>
-      и вставь туда значения из Firebase Console → Project settings → Your apps.
+      и вставь туда значения из Firebase Console.
     </p>
-    <div class="setup-code">const firebaseConfig = {
-  apiKey: "...",
-  authDomain: "...firebaseapp.com",
-  projectId: "...",
-  storageBucket: "...appspot.com",
-  messagingSenderId: "...",
-  appId: "..."
-};</div>
   </div>
 </div>
 
@@ -238,16 +262,20 @@
         <input type="text" id="regName" class="input" required minlength="2" placeholder="Riley Blackwood" autocomplete="off">
       </div>
       <div class="form-group">
-        <label>Статический ID</label>
+        <label>Номер аккаунта</label>
         <input type="text" id="regId" class="input" required placeholder="4361956">
       </div>
       <div class="form-group">
-        <label>Желаемое звание</label>
+        <label>Звание</label>
         <select id="regRank" class="input"></select>
       </div>
       <div class="form-group">
         <label>Ссылка на статистику (обязательно)</label>
         <input type="url" id="regStats" class="input" required placeholder="https://...">
+      </div>
+      <div class="form-group">
+        <label>Ссылка на страницу ВК (обязательно)</label>
+        <input type="url" id="regVK" class="input" required placeholder="https://vk.com/...">
       </div>
       <div class="form-group">
         <label>Пароль (минимум 6 символов)</label>
@@ -294,6 +322,17 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- ПРИЗОВАЯ МОДАЛКА -->
+<div class="prize-overlay" id="prizeOverlay">
+  <div class="prize-box">
+    <div class="prize-icon-big" id="prizeIcon">🎁</div>
+    <div class="prize-name-big" id="prizeName">Приз</div>
+    <div class="prize-rarity-big" id="prizeRarity">Обычный</div>
+    <button class="btn-primary prize-close" data-action="close-prize">ЗАБРАТЬ</button>
+  </div>
+</div>
+
 <!-- REPORT MODAL -->
 <div class="modal" id="reportModal">
   <div class="modal-card">
@@ -306,11 +345,11 @@
           <input type="date" id="rDate" class="input" required>
         </div>
         <div class="form-group">
-          <label>Тип смены</label>
+          <label>Тип отчёта</label>
           <select id="rType" class="input">
-            <option>Патруль</option>
-            <option>Пост</option>
-            <option>Спец. операция</option>
+            <option>Участие в активности</option>
+            <option>Патруль 1 час</option>
+            <option>Коды 6 7</option>
             <option>Другое</option>
           </select>
         </div>
@@ -327,7 +366,7 @@
       </div>
       <div class="form-group">
         <label>Описание деятельности</label>
-        <textarea id="rDesc" class="input" rows="3" required minlength="10" placeholder="Что делал на смене..."></textarea>
+        <textarea id="rDesc" class="input" rows="3" required minlength="10" placeholder="Что делал..."></textarea>
       </div>
       <div class="form-group">
         <label>Ссылка на доказательства</label>
@@ -380,9 +419,43 @@
   </div>
 </div>
 
+<!-- REJECT REASON MODAL -->
+<div class="modal" id="rejectModal">
+  <div class="modal-card">
+    <h2 class="modal-title" style="color:var(--red);">Причина отказа</h2>
+    <form id="rejectForm">
+      <div class="form-group">
+        <label>Причина</label>
+        <textarea id="rejectReason" class="input" rows="3" required placeholder="Опиши причину отказа..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" data-action="close-modal" data-modal="rejectModal">Отмена</button>
+        <button type="submit" class="btn-danger">Отклонить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- AVATAR MODAL -->
+<div class="modal" id="avatarModal">
+  <div class="modal-card">
+    <h2 class="modal-title">Сменить аватарку</h2>
+    <form id="avatarForm">
+      <div class="form-group">
+        <label>Ссылка на картинку</label>
+        <input type="url" id="avatarUrl" class="input" required placeholder="https://...">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" data-action="close-modal" data-modal="avatarModal">Отмена</button>
+        <button type="submit" class="btn-primary">Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script type="module">
 /* ============================================================
-   LVPD Activity Hub — версия с Firebase (Firestore + Auth)
+   LVPD Activity Hub — Firebase + VK Bot
    ============================================================ */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {
@@ -394,7 +467,9 @@ import {
   updateDoc, deleteDoc, query, where, runTransaction, increment
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-/* ---------------- CONFIG (вставь свои значения) ---------------- */
+/* ============================================================
+   FIREBASE CONFIG
+   ============================================================ */
 const firebaseConfig = {
   apiKey: "AIzaSyAscUjaztoWc_GK14a3QzWNsTvGb3eOFCI",
   authDomain: "lvpd-hub.firebaseapp.com",
@@ -404,18 +479,53 @@ const firebaseConfig = {
   appId: "1:570788127007:web:21d5b0bf4ff9585d38902a"
 };
 
+/* ============================================================
+   VK BOT CONFIG
+   Токен сообщества + peer_id получателя (твой user_id)
+   ============================================================ */
+const VK_CONFIG = {
+  token: 'vk1.a.p0IOe9axqNp1GmugfeZ74kvGv9rEAYX4SpWZYILZcVnl6N8ggAQxFnnZ8-zfy4JC5cSPNBCc_czwU9b45nAOLe_W5q_JhlDiGdWubZQ25S-zz2SXpmy-g50VdobgfYfbqxOEQg5HK0curjBX_AyI_XLoiNj5bMoleNxzCQ2_ZKLQgLm_xQWCzr2cUQh4VPOPGQkyyVoL4O-Jhb8aOkXoMA',      // вставь токен сообщества (vk1.a....)
+  peerId: 692285275      // вставь свой user_id (число)
+};
+
+async function notifyVK(text) {
+  if (!VK_CONFIG.token || !VK_CONFIG.peerId) return;
+  try {
+    const params = new URLSearchParams({
+      peer_id: VK_CONFIG.peerId,
+      message: text,
+      random_id: String(Math.floor(Math.random() * 1e9)),
+      access_token: VK_CONFIG.token,
+      v: '5.199'
+    });
+    await fetch(`https://api.vk.com/method/messages.send?${params}`, { mode: 'no-cors' });
+  } catch (e) {
+    console.warn('VK notify failed', e);
+  }
+}
+
 /* ---------------- CONST ---------------- */
 const RANKS = ['Рядовой', 'Сержант', 'Ст. Сержант', 'Лейтенант', 'Ст. Лейтенант',
   'Капитан', 'Майор', 'Подполковник', 'Полковник', 'Шериф'];
 
+/* ПРИЗЫ С ВЕСАМИ (вероятностями) */
 const PRIZES = [
-  { name: '5 000 $', icon: '💵', rarity: 'common' },
-  { name: '10 000 $', icon: '💵', rarity: 'common' },
-  { name: '30 000 $', icon: '💰', rarity: 'rare' },
-  { name: '50 000 $', icon: '💰', rarity: 'rare' },
-  { name: '100 000 $', icon: '💎', rarity: 'epic' },
-  { name: '300 000 $', icon: '👑', rarity: 'legendary' },
-  { name: 'Приз от Создателя', icon: '🏆', rarity: 'legendary' }
+  // Деньги — частые (вес большой = чаще)
+  { name: '1 000 $', icon: '💵', rarity: 'common', weight: 20 },
+  { name: '2 000 $', icon: '💵', rarity: 'common', weight: 18 },
+  { name: '3 000 $', icon: '💵', rarity: 'common', weight: 16 },
+  { name: '4 000 $', icon: '💵', rarity: 'common', weight: 14 },
+  { name: '5 000 $', icon: '💵', rarity: 'common', weight: 12 },
+  { name: '10 000 $', icon: '💰', rarity: 'rare', weight: 10 },
+  { name: '50 000 $', icon: '💰', rarity: 'rare', weight: 8 },
+  { name: '100 000 $', icon: '💎', rarity: 'epic', weight: 5 },
+  { name: '200 000 $', icon: '💎', rarity: 'epic', weight: 3 },
+  // Специальные призы — редкие
+  { name: '+1 бесплатный прокрут', icon: '🎰', rarity: 'rare', weight: 7 },
+  { name: 'Множитель x2', icon: '✨', rarity: 'epic', weight: 4 },
+  { name: 'Тайный бокс', icon: '📦', rarity: 'epic', weight: 4 },
+  { name: 'Отгул / выходной на 1 день', icon: '🏖️', rarity: 'legendary', weight: 2 },
+  { name: 'Снятие выговора', icon: '⚖️', rarity: 'legendary', weight: 1 }
 ];
 
 const SPIN_COST = 50;
@@ -427,7 +537,6 @@ const esc = (s) => String(s == null ? '' : s)
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const initials = (name) => (name || '?').split(/[\s_.-]+/).filter(Boolean)
   .slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
-const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 function toast(html, type) {
   const el = $('toast');
@@ -460,7 +569,6 @@ function hashStr(s) {
   return h.toString(36);
 }
 
-/* Ник превращается в технический email для Firebase Auth */
 function emailFor(name) {
   const k = nickKey(name);
   const base = k.replace(/[^a-z0-9]/g, '').slice(0, 20) || 'user';
@@ -474,15 +582,24 @@ function authError(err) {
   if (code === 'auth/email-already-in-use') return 'Этот ник уже занят';
   if (code === 'auth/weak-password') return 'Пароль слишком простой (минимум 6 символов)';
   if (code === 'auth/too-many-requests') return 'Слишком много попыток, подожди немного';
-  if (code === 'auth/network-request-failed') return 'Нет соединения с сервером';
   return (err && err.message) ? err.message : 'Неизвестная ошибка';
 }
 
-/* ---------------- SETUP GUARD ---------------- */
-if (firebaseConfig.apiKey.indexOf('PASTE') === 0 || firebaseConfig.apiKey.includes('PASTE')) {
+function pickPrizeWeighted() {
+  const total = PRIZES.reduce((s, p) => s + p.weight, 0);
+  let r = Math.random() * total;
+  for (const p of PRIZES) {
+    r -= p.weight;
+    if (r <= 0) return p;
+  }
+  return PRIZES[PRIZES.length - 1];
+}
+
+/* ---------------- FIREBASE INIT ---------------- */
+if (!firebaseConfig.apiKey || firebaseConfig.apiKey.includes('PASTE')) {
   $('loading').classList.add('hidden');
   $('setupWarn').classList.remove('hidden');
-  throw new Error('Вставь свой firebaseConfig');
+  throw new Error('Вставь firebaseConfig');
 }
 
 const fbApp = initializeApp(firebaseConfig);
@@ -492,8 +609,8 @@ const db = getFirestore(fbApp);
 /* ---------------- STATE ---------------- */
 const state = {
   me: null,
-  isAdmin: false,      // создатель
-  isStaff: false,      // создатель или модератор
+  isAdmin: false,
+  isStaff: false,
   users: [],
   adminUids: [],
   myReports: [],
@@ -502,13 +619,19 @@ const state = {
   pendingReports: [],
   pendingClaims: [],
   rankRequests: [],
-  prizes: []
+  prizes: [],
+  myAvatar: '',
+  rouletteHistory: []
 };
 
 let booted = false;
 let registering = false;
 let currentAdminTab = 'users';
 let currentQuestToSubmit = null;
+let currentProfileView = null;
+let rejectContext = null;
+let rouletteSpinning = false;
+let rouletteResult = null; // сохраняем результат, если ушли со страницы
 
 /* ---------------- ЭКРАНЫ ---------------- */
 function hideAllScreens() {
@@ -533,13 +656,18 @@ function showPending(profile) {
     </div>
     <p style="font-size:14px; color:var(--muted); line-height:1.6; text-align:center;">
       ${rej
-        ? 'Твою заявку отклонил создатель фракции. Если это ошибка — напиши в тех. поддержку.'
-        : 'Твой аккаунт успешно создан и отправлен создателю фракции. Как только его одобрят — сможешь войти.'}
+        ? 'Твою заявку отклонил создатель фракции.'
+        : 'Твой аккаунт создан и ждёт одобрения создателя.'}
     </p>
+    ${rej && profile.rejectReason ? `
+      <div style="margin-top:15px; padding:12px; background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.4); border-radius:10px;">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:4px; text-transform:uppercase; letter-spacing:0.5px;">Причина:</div>
+        <div style="color:#fca5a5; font-weight:600;">${esc(profile.rejectReason)}</div>
+      </div>` : ''}
     <div class="admin-item" style="margin-top:20px;">
       <div class="admin-info">
         <div class="admin-name">${esc(profile.name)}</div>
-        <div class="admin-sub">${esc(profile.rank || '-')} | ID: ${esc(profile.id || '-')}</div>
+        <div class="admin-sub">${esc(profile.rank || '-')} | № ${esc(profile.id || '-')}</div>
       </div>
     </div>
     <button class="btn-secondary" style="width:100%; margin-top:10px;" data-action="logout">Выйти</button>
@@ -575,7 +703,7 @@ async function bootUser(user) {
       await signOut(auth);
       booted = false;
       showAuth();
-      toast('Профиль не найден. Зарегистрируйся заново.', 'err');
+      toast('Профиль не найден.', 'err');
       return;
     }
     const profile = Object.assign({ uid: user.uid }, snap.data());
@@ -588,6 +716,7 @@ async function bootUser(user) {
     state.isAdmin = adminSnap.exists();
     state.isStaff = state.isAdmin || profile.role === 'moderator';
     state.me = profile;
+    state.myAvatar = profile.avatar || '';
     await refresh();
     showApp();
   } catch (err) {
@@ -613,13 +742,15 @@ async function handleRegister(e) {
   e.preventDefault();
   if (registering) return;
   const name = $('regName').value.trim();
-  const staticId = $('regId').value.trim();
+  const accountNum = $('regId').value.trim();
   const rank = $('regRank').value;
   const statsLink = $('regStats').value.trim();
+  const vkLink = $('regVK').value.trim();
   const pass = $('regPass').value;
 
   if (name.length < 2) return toast('Ник слишком короткий', 'err');
   if (pass.length < 6) return toast('Пароль должен быть минимум 6 символов', 'err');
+  if (!vkLink) return toast('Укажи ссылку на ВК', 'err');
 
   registering = true;
   try {
@@ -635,12 +766,15 @@ async function handleRegister(e) {
     await setDoc(doc(db, 'users', cred.user.uid), {
       name: name,
       nameKey: key,
-      id: staticId,
+      id: accountNum,
       rank: rank,
       statsLink: statsLink,
+      vkLink: vkLink,
+      avatar: '',
       status: 'pending',
       role: 'user',
       points: 0,
+      rejectReason: '',
       createdAt: Date.now()
     });
     await setDoc(doc(db, 'nicknames', key), {
@@ -652,6 +786,7 @@ async function handleRegister(e) {
     registering = false;
     await bootUser(cred.user);
     toast('Заявка отправлена! Жди одобрения создателя.', 'success');
+    notifyVK(`🆕 Новая заявка: ${name} (${rank}), № ${accountNum}`);
   } catch (err) {
     registering = false;
     try { if (auth.currentUser) await signOut(auth); } catch (_) {}
@@ -681,10 +816,11 @@ async function refresh() {
   if (!state.me) return;
   const wk = weekKey();
 
-  const [qSnap, rSnap, cSnap] = await Promise.all([
+  const [qSnap, rSnap, cSnap, hSnap] = await Promise.all([
     getDocs(query(collection(db, 'quests'), where('week', '==', wk))),
     getDocs(query(collection(db, 'reports'), where('uid', '==', state.me.uid))),
-    getDocs(query(collection(db, 'claims'), where('uid', '==', state.me.uid)))
+    getDocs(query(collection(db, 'claims'), where('uid', '==', state.me.uid))),
+    getDocs(query(collection(db, 'rouletteHistory'), orderBy('createdAt', 'desc'), limit(50)))
   ]);
 
   state.quests = qSnap.docs.map(d => Object.assign({ id: d.id }, d.data()))
@@ -692,6 +828,7 @@ async function refresh() {
   state.myReports = rSnap.docs.map(d => Object.assign({ id: d.id }, d.data()))
     .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   state.myClaims = cSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+  state.rouletteHistory = hSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
 
   if (state.isStaff) {
     const [uSnap, prSnap, pcSnap, rrSnap, pzSnap, adSnap] = await Promise.all([
@@ -718,6 +855,7 @@ async function refresh() {
   const meSnap = await getDoc(doc(db, 'users', state.me.uid));
   if (meSnap.exists()) {
     state.me = Object.assign({ uid: state.me.uid }, meSnap.data());
+    state.myAvatar = state.me.avatar || '';
     state.isStaff = state.isAdmin || state.me.role === 'moderator';
   }
 }
@@ -738,7 +876,9 @@ function render() {
   if (!u) return;
 
   $('topBalance').textContent = u.points || 0;
-  $('topAvatar').textContent = initials(u.name);
+  const av = $('topAvatar');
+  if (u.avatar) av.innerHTML = `<img src="${esc(u.avatar)}" alt="">`;
+  else av.textContent = initials(u.name);
   $('nav-admin').style.display = state.isStaff ? 'block' : 'none';
 
   const hash = window.location.hash || '#home';
@@ -748,7 +888,16 @@ function render() {
 
   const appEl = $('app');
   if (hash === '#reports') appEl.innerHTML = renderReports();
-  else if (hash === '#roulette') { appEl.innerHTML = renderRoulette(); initRouletteTape(); }
+  else if (hash === '#roulette') {
+    appEl.innerHTML = renderRoulette();
+    // Если рулетка уже крутилась в фоне и мы вернулись — показать результат
+    if (rouletteResult) {
+      showPrizeModal(rouletteResult);
+      rouletteResult = null;
+    } else if (!rouletteSpinning) {
+      initRouletteTape();
+    }
+  }
   else if (hash === '#weekly') appEl.innerHTML = renderWeekly();
   else if (hash === '#profile') appEl.innerHTML = renderProfile();
   else if (hash === '#admin') appEl.innerHTML = state.isStaff ? renderAdmin() : '<div class="card">Доступ запрещён</div>';
@@ -781,8 +930,7 @@ function renderHome() {
       <section class="card">
         <div class="card-head"><h2>Оперативная сводка</h2></div>
         <p style="font-size:15px; color:var(--muted); line-height:1.6; margin-bottom:20px;">
-          Здесь ты сдаёшь отчёты о сменах, крутишь рулетку, выполняешь задания и получаешь звания.
-          Все данные хранятся в облаке и видны всей фракции.
+          Здесь ты сдаёшь отчёты, крутишь рулетку, выполняешь задания и получаешь звания.
         </p>
         <div style="display:flex; gap:15px; flex-wrap:wrap;">
           <button class="btn-primary" data-action="open-report">Сдать отчёт</button>
@@ -794,11 +942,11 @@ function renderHome() {
         <div class="admin-item" style="margin-bottom:0; background:rgba(59,130,246,0.05); border-color:var(--blue);">
           <div class="admin-info">
             <div class="admin-name ${isCreator ? 'badge-creator' : ''}">${esc(u.name)} ${isCreator ? '👑' : (isMod ? '🛡' : '')}</div>
-            <div class="admin-sub">Звание: ${esc(u.rank || '-')} | ID: ${esc(u.id || '-')}</div>
+            <div class="admin-sub">Звание: ${esc(u.rank || '-')} | № ${esc(u.id || '-')}</div>
           </div>
           <div style="text-align:right;">
             <div style="font-size:20px; color:var(--green); font-weight:800;">🟢 НА СВЯЗИ</div>
-            <div class="admin-sub">Отчётов на проверке: ${pending}</div>
+            <div class="admin-sub">На проверке: ${pending}</div>
           </div>
         </div>
       </section>
@@ -808,7 +956,7 @@ function renderHome() {
       <div class="stat-card"><div class="stat-icon">⏱️</div><div class="stat-value">${approvedHours()}</div><div class="stat-label">Часов</div></div>
       <div class="stat-card"><div class="stat-icon">💼</div><div class="stat-value">${state.myReports.filter(r => r.status === 'approved').length}</div><div class="stat-label">Смен</div></div>
       <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-value">${state.myReports.length}</div><div class="stat-label">Отчётов</div></div>
-      <div class="stat-card"><div class="stat-icon">🎯</div><div class="stat-value">${state.quests.length}</div><div class="stat-label">Заданий на неделе</div></div>
+      <div class="stat-card"><div class="stat-icon">🎯</div><div class="stat-value">${state.quests.length}</div><div class="stat-label">Заданий</div></div>
     </div>
   `;
 }
@@ -826,10 +974,11 @@ function renderProfile() {
   const badge = isCreator
     ? '<span class="badge-creator" style="font-size:20px; margin-left:15px;">👑 СОЗДАТЕЛЬ</span>'
     : (isMod ? '<span class="badge-moderator" style="font-size:20px; margin-left:15px;">🛡 МОДЕРАТОР</span>' : '');
+  const avatarInner = u.avatar ? `<img src="${esc(u.avatar)}" alt="">` : initials(u.name);
 
   return `
-    <div class="card" style="display:flex; gap:24px; align-items:center; flex-wrap:wrap; ${isCreator ? 'border-color:var(--gold); box-shadow:0 0 40px rgba(251,191,36,.15);' : ''}">
-      <div class="avatar" style="width:90px; height:90px; font-size:30px; border:3px solid ${isCreator ? 'var(--gold)' : 'var(--border)'};">${initials(u.name)}</div>
+    <div class="card profile-card" style="${isCreator ? 'border-color:var(--gold); box-shadow:0 0 40px rgba(251,191,36,.15);' : ''}">
+      <div class="profile-avatar" style="border-color:${isCreator ? 'var(--gold)' : 'var(--border)'};">${avatarInner}</div>
       <div style="flex:1;">
         <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
           <h1 style="font-family:'Oswald'; font-size:32px; font-weight:700; letter-spacing:1px;">${esc(u.name).toUpperCase()}</h1>
@@ -837,13 +986,19 @@ function renderProfile() {
         </div>
         <div style="color:var(--muted); font-size:15px; margin-top:8px;">
           Звание: <strong style="color:var(--text);">${esc(u.rank || '-')}</strong> |
-          ID: <strong style="color:var(--text);">${esc(u.id || '-')}</strong>
+          Номер аккаунта: <strong style="color:var(--text);">${esc(u.id || '-')}</strong>
         </div>
-        ${u.statsLink ? `<div style="margin-top:8px; font-size:13px;"><a href="${esc(u.statsLink)}" target="_blank" rel="noopener" style="color:var(--blue);">🔗 Статистика</a></div>` : ''}
+        <div style="margin-top:10px; display:flex; gap:15px; flex-wrap:wrap; font-size:13px;">
+          ${u.statsLink ? `<a href="${esc(u.statsLink)}" target="_blank" rel="noopener" style="color:var(--blue);">📊 Статистика</a>` : ''}
+          ${u.vkLink ? `<a href="${esc(u.vkLink)}" target="_blank" rel="noopener" style="color:#60a5fa;">🔗 ВКонтакте</a>` : ''}
+        </div>
       </div>
-      <div class="balance" style="padding:20px 30px; border-radius:16px;">
-        <span class="balance-label">Баланс очков</span>
-        <span class="balance-value" style="font-size:36px;">${u.points || 0}</span>
+      <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-end;">
+        <div class="balance" style="padding:20px 30px; border-radius:16px;">
+          <span class="balance-label">Баланс очков</span>
+          <span class="balance-value" style="font-size:36px;">${u.points || 0}</span>
+        </div>
+        <button class="btn-secondary btn-sm" data-action="open-avatar">🖼 Сменить аватарку</button>
       </div>
     </div>
 
@@ -860,6 +1015,43 @@ function renderProfile() {
         <button class="btn-secondary" data-action="open-rank">📈 Запросить повышение</button>
         ${state.isStaff ? `<button class="btn-admin" data-action="go-admin">Перейти в Админ-панель</button>` : ''}
         <button class="btn-danger" data-action="logout">Выйти из аккаунта</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderPublicProfile(uid) {
+  const u = state.users.find(x => x.uid === uid);
+  if (!u) return `<div class="card"><div class="empty">Профиль не найден</div></div>`;
+  const isCreator = state.adminUids.includes(u.uid);
+  const isMod = u.role === 'moderator';
+  const avatarInner = u.avatar ? `<img src="${esc(u.avatar)}" alt="">` : initials(u.name);
+  const badge = isCreator
+    ? '<span class="badge-creator" style="font-size:18px; margin-left:10px;">👑 СОЗДАТЕЛЬ</span>'
+    : (isMod ? '<span class="badge-moderator" style="font-size:18px; margin-left:10px;">🛡 МОДЕРАТОР</span>' : '');
+  return `
+    <div style="margin-bottom:20px;">
+      <button class="btn-secondary btn-sm" data-action="close-profile">← Назад</button>
+    </div>
+    <div class="card profile-card" style="${isCreator ? 'border-color:var(--gold);' : ''}">
+      <div class="profile-avatar" style="border-color:${isCreator ? 'var(--gold)' : 'var(--border)'};">${avatarInner}</div>
+      <div style="flex:1;">
+        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
+          <h1 style="font-family:'Oswald'; font-size:32px; font-weight:700; letter-spacing:1px;">${esc(u.name).toUpperCase()}</h1>
+          ${badge}
+        </div>
+        <div style="color:var(--muted); font-size:15px; margin-top:8px;">
+          Звание: <strong style="color:var(--text);">${esc(u.rank || '-')}</strong> |
+          Номер аккаунта: <strong style="color:var(--text);">${esc(u.id || '-')}</strong>
+        </div>
+        <div style="margin-top:10px; display:flex; gap:15px; flex-wrap:wrap; font-size:13px;">
+          ${u.statsLink ? `<a href="${esc(u.statsLink)}" target="_blank" rel="noopener" style="color:var(--blue);">📊 Статистика</a>` : ''}
+          ${u.vkLink ? `<a href="${esc(u.vkLink)}" target="_blank" rel="noopener" style="color:#60a5fa;">🔗 ВКонтакте</a>` : ''}
+        </div>
+      </div>
+      <div class="balance" style="padding:20px 30px; border-radius:16px;">
+        <span class="balance-label">Очки</span>
+        <span class="balance-value" style="font-size:36px;">${u.points || 0}</span>
       </div>
     </div>
   `;
@@ -885,6 +1077,7 @@ function renderReports() {
       </div>
       <div class="report-desc">${esc(r.desc)}</div>
       ${r.proof ? `<div style="font-size:12px; margin-top:10px;"><a href="${esc(r.proof)}" target="_blank" rel="noopener" style="color:var(--blue); font-weight:600;">🔗 Доказательства</a></div>` : ''}
+      ${r.rejectReason ? `<div style="margin-top:10px; padding:8px 12px; background:rgba(239,68,68,.1); border-radius:8px; font-size:13px; color:#fca5a5;">❌ ${esc(r.rejectReason)}</div>` : ''}
     </div>
   `).join('');
   return html;
@@ -897,7 +1090,7 @@ function renderWeekly() {
     if (claim) {
       if (claim.status === 'approved') action = `<div style="color:var(--green); font-weight:800;">✓ ВЫПОЛНЕНО (+${q.reward} очков)</div>`;
       else if (claim.status === 'pending') action = `<div style="color:var(--gold); font-weight:800;">⏳ НА ПРОВЕРКЕ</div>`;
-      else action = `<div style="color:var(--red); font-weight:800;">✕ ОТКЛОНЕНО</div>`;
+      else action = `<div style="color:var(--red); font-weight:800;">✕ ОТКЛОНЕНО${claim.rejectReason ? ': ' + esc(claim.rejectReason) : ''}</div>`;
     } else {
       action = `<button class="btn-primary" data-action="open-quest" data-id="${esc(q.id)}">Отправить на проверку</button>`;
     }
@@ -913,15 +1106,176 @@ function renderWeekly() {
 
   return `
     <h1 style="font-family:'Oswald'; font-size:28px; margin-bottom:24px; letter-spacing:1px;">ЕЖЕНЕДЕЛЬНЫЕ ЗАДАНИЯ</h1>
-    <p style="color:var(--muted); margin-bottom:20px; font-size:14px;">Задания обновляются каждый понедельник. При отправке прикрепи ссылку на доказательство.</p>
+    <p style="color:var(--muted); margin-bottom:20px; font-size:14px;">Задания обновляются каждый понедельник.</p>
     <div class="grid-2" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));">
       ${questsHtml}
     </div>
   `;
 }
 
+/* ---------------- РУЛЕТКА ---------------- */
+function cardHTML(prize) {
+  const color = prize.rarity === 'legendary' ? 'var(--gold)'
+    : prize.rarity === 'epic' ? 'var(--purple)'
+    : prize.rarity === 'rare' ? 'var(--blue)'
+    : '#64748b';
+  return `
+    <div style="flex:0 0 130px; width:130px; height:150px; margin:0 5px; border-radius:10px; background:rgba(255,255,255,0.05); border:1px solid ${color}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; box-shadow:0 0 10px ${color}40;">
+      <div style="font-size:30px;">${prize.icon}</div>
+      <div style="font-size:12px; font-weight:700; text-align:center; padding:0 8px;">${prize.name}</div>
+    </div>`;
+}
+
+function renderRoulette() {
+  return `
+    <h1 style="font-family:'Oswald'; font-size:28px; margin-bottom:24px; letter-spacing:1px;">РУЛЕТКА УДАЧИ</h1>
+    <div class="card" style="margin-bottom:24px; padding:30px;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:20px; font-family:'Oswald'; font-size:18px; flex-wrap:wrap; gap:10px;">
+        <div>Стоимость спина: <span style="color:var(--gold);">${SPIN_COST} очков</span></div>
+        <div>Баланс: <span style="color:var(--gold);">${state.me.points || 0}</span></div>
+      </div>
+      <div class="roulette-wrap">
+        <div class="center-line"></div>
+        <div class="marker-top"></div>
+        <div class="marker-bottom"></div>
+        <div id="rouletteTape" style="display:flex; will-change:transform;"></div>
+      </div>
+      <div style="margin-top:30px; text-align:center;">
+        <button class="btn-primary" id="spinBtn" data-action="spin" style="padding:16px 50px; font-size:20px; border-radius:12px; box-shadow:0 0 30px rgba(251,191,36,0.4);">🎰 КРУТИТЬ</button>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="card-head"><h2>История выигрышей</h2></div>
+      ${state.rouletteHistory.length ? state.rouletteHistory.map(h => `
+        <div class="admin-item" style="margin-bottom:8px;">
+          <div class="admin-info">
+            <div class="admin-name">${esc(h.userName)}</div>
+            <div class="admin-sub">Выиграл: <strong style="color:var(--gold);">${esc(h.prizeName)}</strong></div>
+          </div>
+          <div style="font-size:12px; color:var(--muted);">${new Date(h.createdAt).toLocaleString('ru-RU')}</div>
+        </div>
+      `).join('') : '<div class="empty">Пока никто не крутил.</div>'}
+    </section>
+  `;
+}
+
+function initRouletteTape() {
+  const tape = $('rouletteTape');
+  if (!tape) return;
+  let html = '';
+  for (let i = 0; i < 20; i++) html += cardHTML(PRIZES[Math.floor(Math.random() * PRIZES.length)]);
+  tape.innerHTML = html;
+  tape.style.transform = 'translateX(0)';
+}
+
+async function spinRoulette() {
+  if (rouletteSpinning) return;
+  const btn = $('spinBtn');
+  if (btn && btn.disabled) return;
+  if ((state.me.points || 0) < SPIN_COST) return toast(`Нужно ${SPIN_COST} очков`, 'err');
+
+  rouletteSpinning = true;
+  if (btn) btn.disabled = true;
+
+  try {
+    await runTransaction(db, async (tx) => {
+      const ref = doc(db, 'users', state.me.uid);
+      const snap = await tx.get(ref);
+      if (!snap.exists()) throw new Error('Профиль не найден');
+      const pts = snap.data().points || 0;
+      if (pts < SPIN_COST) throw new Error('NO_POINTS');
+      tx.update(ref, { points: pts - SPIN_COST });
+    });
+  } catch (err) {
+    rouletteSpinning = false;
+    if (btn) btn.disabled = false;
+    toast(err.message === 'NO_POINTS' ? `Нужно ${SPIN_COST} очков` : 'Ошибка: ' + err.message, 'err');
+    return;
+  }
+
+  state.me.points = (state.me.points || 0) - SPIN_COST;
+  $('topBalance').textContent = state.me.points;
+
+  const winner = pickPrizeWeighted();
+  const tape = $('rouletteTape');
+  if (tape) {
+    const slots = [];
+    for (let i = 0; i < 60; i++) slots.push(i === 50 ? winner : PRIZES[Math.floor(Math.random() * PRIZES.length)]);
+    tape.innerHTML = slots.map(cardHTML).join('');
+    tape.style.transition = 'none';
+    tape.style.transform = 'translateX(0px)';
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const targetX = -(50 * 140) + 300;
+        tape.style.transition = 'transform 5s cubic-bezier(.14,.72,.16,1)';
+        tape.style.transform = `translateX(${targetX}px)`;
+      });
+    });
+  }
+
+  setTimeout(async () => {
+    if (btn) btn.disabled = false;
+    rouletteSpinning = false;
+    rouletteResult = winner; // сохраняем результат
+
+    try {
+      await addDoc(collection(db, 'rouletteHistory'), {
+        uid: state.me.uid,
+        userName: state.me.name,
+        prizeName: winner.name,
+        prizeRarity: winner.rarity,
+        createdAt: Date.now()
+      });
+      await addDoc(collection(db, 'prizes'), {
+        uid: state.me.uid,
+        userName: state.me.name,
+        prizeName: winner.name,
+        status: 'pending',
+        createdAt: Date.now()
+      });
+    } catch (e) { console.error(e); }
+
+    // Если мы всё ещё на странице рулетки — показать модалку
+    if (window.location.hash === '#roulette' || !window.location.hash) {
+      showPrizeModal(winner);
+      rouletteResult = null;
+    }
+
+    notifyVK(`🎰 ${state.me.name} выбил: ${winner.name}`);
+    render();
+  }, 5200);
+}
+
+function showPrizeModal(prize) {
+  $('prizeIcon').textContent = prize.icon;
+  $('prizeName').textContent = prize.name;
+  const rarityEl = $('prizeRarity');
+  rarityEl.className = 'prize-rarity-big ' + prize.rarity;
+  const labels = { common: 'ОБЫЧНЫЙ', rare: 'РЕДКИЙ', epic: 'ЭПИЧЕСКИЙ', legendary: 'ЛЕГЕНДАРНЫЙ' };
+  rarityEl.textContent = labels[prize.rarity] || 'ПРИЗ';
+  $('prizeOverlay').classList.add('open');
+
+  confetti({
+    particleCount: 200, spread: 90, origin: { y: 0.6 },
+    colors: prize.rarity === 'legendary'
+      ? ['#fbbf24', '#fff', '#f59e0b']
+      : prize.rarity === 'epic'
+      ? ['#a855f7', '#c084fc', '#fff']
+      : ['#3b82f6', '#60a5fa', '#fff']
+  });
+}
+
+function closePrizeModal() {
+  $('prizeOverlay').classList.remove('open');
+}
+
 /* ---------------- АДМИН ---------------- */
 function renderAdmin() {
+  if (currentProfileView) {
+    return renderPublicProfile(currentProfileView);
+  }
+
   const tabs = state.isAdmin
     ? [['users', 'Пользователи'], ['reports', 'Отчёты'], ['weekly', 'Задания'], ['prizes', 'Призы'], ['ranks', 'Звания']]
     : [['reports', 'Отчёты'], ['weekly', 'Задания'], ['prizes', 'Призы'], ['ranks', 'Звания']];
@@ -957,13 +1311,14 @@ function adminUsers() {
         <div class="admin-info">
           <div class="admin-name">${esc(u.name)}</div>
           <div class="admin-sub">
-            ${esc(u.rank || '-')} | ID: ${esc(u.id || '-')} |
-            ${u.statsLink ? `<a href="${esc(u.statsLink)}" target="_blank" rel="noopener" style="color:var(--blue)">Статистика</a>` : 'без ссылки'}
+            ${esc(u.rank || '-')} | № ${esc(u.id || '-')} |
+            ${u.statsLink ? `<a href="${esc(u.statsLink)}" target="_blank" style="color:var(--blue)">Статистика</a>` : ''} |
+            ${u.vkLink ? `<a href="${esc(u.vkLink)}" target="_blank" style="color:#60a5fa">ВК</a>` : ''}
           </div>
         </div>
         <div class="admin-actions">
           <button class="btn-primary btn-sm" data-action="approve-user" data-uid="${esc(u.uid)}">✓ Одобрить</button>
-          <button class="btn-danger btn-sm" data-action="reject-user" data-uid="${esc(u.uid)}">✕ Отклонить</button>
+          <button class="btn-danger btn-sm" data-action="reject-user" data-uid="${esc(u.uid)}" data-name="${esc(u.name)}">✕ Отклонить</button>
         </div>
       </div>
     `).join('');
@@ -976,13 +1331,16 @@ function adminUsers() {
     const isMod = u.role === 'moderator';
     let actions = '';
     if (isCreator) actions = '<span style="color:var(--gold); font-weight:800;">СОЗДАТЕЛЬ</span>';
-    else actions = `<button class="btn-secondary btn-sm" data-action="toggle-mod" data-uid="${esc(u.uid)}">${isMod ? 'Снять модератора' : 'Сделать модератором'}</button>`;
+    else actions = `
+      <button class="btn-secondary btn-sm" data-action="view-profile" data-uid="${esc(u.uid)}">👁 Профиль</button>
+      <button class="btn-secondary btn-sm" data-action="toggle-mod" data-uid="${esc(u.uid)}">${isMod ? 'Снять модератора' : 'Сделать модератором'}</button>
+    `;
     return `
       <div class="admin-item">
         <div class="admin-info">
           <div class="admin-name">${esc(u.name)} ${isCreator ? '👑' : (isMod ? '🛡' : '')}</div>
           <div class="admin-sub">
-            ${esc(u.rank || '-')} | ID: ${esc(u.id || '-')} |
+            ${esc(u.rank || '-')} | № ${esc(u.id || '-')} |
             <span style="color:${u.status === 'approved' ? 'var(--green)' : 'var(--red)'}">
               ${u.status === 'approved' ? 'Одобрен' : 'Отклонён'}
             </span> |
@@ -1003,12 +1361,12 @@ function adminReports() {
       <div class="admin-info">
         <div class="admin-name">${esc(r.userName)} <span class="report-type">${esc(r.type)}</span></div>
         <div class="admin-sub">${esc(r.date)} | ${r.hours}ч | ${esc(r.desc)}</div>
-        ${r.proof ? `<div style="font-size:12px; margin-top:5px;"><a href="${esc(r.proof)}" target="_blank" rel="noopener" style="color:var(--blue)">🔗 Доказательства</a></div>` : ''}
+        ${r.proof ? `<div style="font-size:12px; margin-top:5px;"><a href="${esc(r.proof)}" target="_blank" style="color:var(--blue)">🔗 Доказательства</a></div>` : ''}
       </div>
       <div class="admin-actions">
         <input type="number" id="pts_${esc(r.id)}" placeholder="Очки" class="input" style="width:95px; padding:8px;">
         <button class="btn-primary btn-sm" data-action="approve-report" data-id="${esc(r.id)}" data-uid="${esc(r.uid)}">Одобрить</button>
-        <button class="btn-danger btn-sm" data-action="reject-report" data-id="${esc(r.id)}">Отклонить</button>
+        <button class="btn-danger btn-sm" data-action="reject-report" data-id="${esc(r.id)}" data-name="${esc(r.userName)}">Отклонить</button>
       </div>
     </div>
   `).join('') || '<div class="empty">Нет отчётов на проверке</div>';
@@ -1043,11 +1401,11 @@ function adminWeekly() {
       <div class="admin-info">
         <div class="admin-name">${esc(c.userName)}</div>
         <div class="admin-sub">Задание: <strong>${esc(c.questTitle)}</strong> (+${c.reward} очков)</div>
-        <div style="font-size:12px; margin-top:5px;"><a href="${esc(c.proof)}" target="_blank" rel="noopener" style="color:var(--blue); font-weight:600;">🔗 Доказательства</a></div>
+        <div style="font-size:12px; margin-top:5px;"><a href="${esc(c.proof)}" target="_blank" style="color:var(--blue); font-weight:600;">🔗 Доказательства</a></div>
       </div>
       <div class="admin-actions">
         <button class="btn-primary btn-sm" data-action="approve-claim" data-id="${esc(c.id)}" data-uid="${esc(c.uid)}" data-reward="${c.reward}">✓ Подтвердить</button>
-        <button class="btn-danger btn-sm" data-action="reject-claim" data-id="${esc(c.id)}">✕ Отклонить</button>
+        <button class="btn-danger btn-sm" data-action="reject-claim" data-id="${esc(c.id)}" data-name="${esc(c.userName)}">✕ Отклонить</button>
       </div>
     </div>
   `).join('') || '<div class="empty">Нет заявок на проверку</div>';
@@ -1092,7 +1450,7 @@ function adminRanks() {
       </div>
       <div class="admin-actions">
         <button class="btn-primary btn-sm" data-action="approve-rank" data-id="${esc(r.id)}" data-uid="${esc(r.uid)}" data-rank="${esc(r.newRank)}">Одобрить</button>
-        <button class="btn-danger btn-sm" data-action="reject-rank" data-id="${esc(r.id)}">Отклонить</button>
+        <button class="btn-danger btn-sm" data-action="reject-rank" data-id="${esc(r.id)}" data-name="${esc(r.userName)}">Отклонить</button>
       </div>
     </div>
   `).join('') || '<div class="empty">Нет заявок на звание</div>';
@@ -1104,17 +1462,22 @@ function adminRanks() {
 async function approveUser(uid) {
   try {
     await updateDoc(doc(db, 'users', uid), { status: 'approved', approvedAt: Date.now() });
+    const u = state.users.find(x => x.uid === uid);
+    if (u) notifyVK(`✅ Аккаунт одобрен: ${u.name}`);
     toast('Аккаунт одобрен', 'success');
     await reload();
   } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
 }
 
-async function rejectUser(uid) {
-  try {
-    await updateDoc(doc(db, 'users', uid), { status: 'rejected' });
-    toast('Аккаунт отклонён', 'err');
-    await reload();
-  } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
+async function rejectUser(uid, name) {
+  openRejectModal(async (reason) => {
+    try {
+      await updateDoc(doc(db, 'users', uid), { status: 'rejected', rejectReason: reason });
+      notifyVK(`❌ Аккаунт отклонён: ${name}. Причина: ${reason}`);
+      toast('Аккаунт отклонён', 'err');
+      await reload();
+    } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
+  });
 }
 
 async function toggleMod(uid) {
@@ -1138,16 +1501,20 @@ async function approveReport(id, uid) {
     await updateDoc(doc(db, 'users', uid), { points: increment(pts) });
     toast(`Отчёт подтверждён: +${pts} очков`, 'success');
     confetti({ particleCount: 80, spread: 60, origin: { y: 0.7 }, colors: ['#fbbf24', '#10b981'] });
+    notifyVK(`✅ Отчёт подтверждён: +${pts} очков. Модератор: ${state.me.name}`);
     await reload();
   } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
 }
 
-async function rejectReport(id) {
-  try {
-    await updateDoc(doc(db, 'reports', id), { status: 'rejected', reviewedAt: Date.now(), reviewedBy: state.me.name });
-    toast('Отчёт отклонён', 'err');
-    await reload();
-  } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
+async function rejectReport(id, name) {
+  openRejectModal(async (reason) => {
+    try {
+      await updateDoc(doc(db, 'reports', id), { status: 'rejected', rejectReason: reason, reviewedAt: Date.now(), reviewedBy: state.me.name });
+      notifyVK(`❌ Отчёт отклонён (${name}). Причина: ${reason}`);
+      toast('Отчёт отклонён', 'err');
+      await reload();
+    } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
+  });
 }
 
 async function createQuest() {
@@ -1157,9 +1524,9 @@ async function createQuest() {
   if (!title || !desc || !reward || reward <= 0) return toast('Заполни все поля корректно', 'err');
   try {
     await addDoc(collection(db, 'quests'), {
-      title: title, desc: desc, reward: reward,
-      week: weekKey(), createdAt: Date.now(), author: state.me.name
+      title, desc, reward, week: weekKey(), createdAt: Date.now(), author: state.me.name
     });
+    notifyVK(`🎯 Создано задание: ${title} (+${reward})`);
     toast('Задание создано', 'success');
     await reload();
   } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
@@ -1179,16 +1546,20 @@ async function approveClaim(id, uid, reward) {
     await updateDoc(doc(db, 'claims', id), { status: 'approved', reviewedAt: Date.now(), reviewedBy: state.me.name });
     await updateDoc(doc(db, 'users', uid), { points: increment(Number(reward) || 0) });
     toast(`Задание одобрено: +${reward} очков`, 'success');
+    notifyVK(`✅ Задание подтверждено: +${reward} очков`);
     await reload();
   } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
 }
 
-async function rejectClaim(id) {
-  try {
-    await updateDoc(doc(db, 'claims', id), { status: 'rejected', reviewedAt: Date.now(), reviewedBy: state.me.name });
-    toast('Заявка отклонена', 'err');
-    await reload();
-  } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
+async function rejectClaim(id, name) {
+  openRejectModal(async (reason) => {
+    try {
+      await updateDoc(doc(db, 'claims', id), { status: 'rejected', rejectReason: reason, reviewedAt: Date.now(), reviewedBy: state.me.name });
+      notifyVK(`❌ Задание отклонено (${name}). Причина: ${reason}`);
+      toast('Заявка отклонена', 'err');
+      await reload();
+    } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
+  });
 }
 
 async function givePrize(id) {
@@ -1201,19 +1572,59 @@ async function givePrize(id) {
 
 async function approveRank(id, uid, rank) {
   try {
-    await updateDoc(doc(db, 'users', uid), { rank: rank });
+    await updateDoc(doc(db, 'users', uid), { rank });
     await deleteDoc(doc(db, 'rankRequests', id));
     toast('Звание обновлено', 'success');
+    notifyVK(`✅ Звание изменено на ${rank}`);
     await reload();
   } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
 }
 
-async function rejectRank(id) {
+async function rejectRank(id, name) {
+  openRejectModal(async (reason) => {
+    try {
+      await updateDoc(doc(db, 'rankRequests', id), { rejectReason: reason });
+      await deleteDoc(doc(db, 'rankRequests', id));
+      notifyVK(`❌ Заявка на звание отклонена (${name}). Причина: ${reason}`);
+      toast('Заявка отклонена', 'err');
+      await reload();
+    } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
+  });
+}
+
+/* ---------------- REJECT REASON ---------------- */
+function openRejectModal(onConfirm) {
+  rejectContext = onConfirm;
+  $('rejectReason').value = '';
+  $('rejectModal').classList.add('open');
+  $('rejectForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const reason = $('rejectReason').value.trim();
+    if (!reason) return toast('Введи причину', 'err');
+    closeModal('rejectModal');
+    if (rejectContext) await rejectContext(reason);
+    rejectContext = null;
+  };
+}
+
+/* ---------------- AVATAR ---------------- */
+function openAvatarModal() {
+  $('avatarUrl').value = state.me.avatar || '';
+  $('avatarModal').classList.add('open');
+}
+
+async function saveAvatar(e) {
+  e.preventDefault();
+  const url = $('avatarUrl').value.trim();
+  if (!url) return toast('Введи ссылку', 'err');
   try {
-    await deleteDoc(doc(db, 'rankRequests', id));
-    toast('Заявка отклонена', 'err');
+    await updateDoc(doc(db, 'users', state.me.uid), { avatar: url });
+    state.me.avatar = url;
+    state.myAvatar = url;
+    closeModal('avatarModal');
+    toast('Аватарка обновлена', 'success');
     await reload();
-  } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
+  } catch (err) { toast('Ошибка: ' + err.message, 'err'); }
 }
 
 /* ---------------- МОДАЛКИ ---------------- */
@@ -1224,7 +1635,6 @@ function openReportModal() {
   $('rDate').value = localDateStr(new Date());
   openModal('reportModal');
 }
-
 function openRankModal() { openModal('rankModal'); }
 
 function openSubmitQuestModal(questId) {
@@ -1265,6 +1675,7 @@ async function submitReport(e) {
     closeModal('reportModal');
     $('reportForm').reset();
     toast('Отчёт отправлен на проверку', 'success');
+    notifyVK(`📋 Новый отчёт от ${state.me.name} (${hours.toFixed(1)}ч)`);
     await reload();
   } catch (err) {
     toast('Ошибка: ' + err.message, 'err');
@@ -1285,16 +1696,15 @@ async function submitQuestProof(e) {
       questId: currentQuestToSubmit.id,
       questTitle: currentQuestToSubmit.title,
       reward: currentQuestToSubmit.reward,
-      proof: proof,
+      proof,
       status: 'pending',
       createdAt: Date.now()
     });
     closeModal('submitQuestModal');
     toast('Задание отправлено на проверку', 'success');
+    notifyVK(`🎯 ${state.me.name} сдал задание: ${currentQuestToSubmit.title}`);
     await reload();
-  } catch (err) {
-    toast('Ошибка: ' + err.message, 'err');
-  }
+  } catch (err) { toast('Ошибка: ' + err.message, 'err'); }
 }
 
 async function submitRankChange(e) {
@@ -1311,120 +1721,12 @@ async function submitRankChange(e) {
     });
     closeModal('rankModal');
     toast('Заявка на звание отправлена', 'success');
+    notifyVK(`📈 ${state.me.name} запросил звание ${$('reqRank').value}`);
     await reload();
-  } catch (err) {
-    toast('Ошибка: ' + err.message, 'err');
-  }
+  } catch (err) { toast('Ошибка: ' + err.message, 'err'); }
 }
 
-/* ---------------- РУЛЕТКА ---------------- */
-function cardHTML(prize) {
-  const color = prize.rarity === 'legendary' ? 'var(--gold)'
-    : prize.rarity === 'epic' ? 'var(--purple)'
-    : prize.rarity === 'rare' ? 'var(--blue)'
-    : '#64748b';
-  return `
-    <div style="flex:0 0 130px; width:130px; height:150px; margin:0 5px; border-radius:10px; background:rgba(255,255,255,0.05); border:1px solid ${color}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; box-shadow:0 0 10px ${color}40;">
-      <div style="font-size:30px;">${prize.icon}</div>
-      <div style="font-size:12px; font-weight:700; text-align:center; padding:0 8px;">${prize.name}</div>
-    </div>`;
-}
-
-function renderRoulette() {
-  return `
-    <h1 style="font-family:'Oswald'; font-size:28px; margin-bottom:24px; letter-spacing:1px;">РУЛЕТКА УДАЧИ</h1>
-    <div class="card" style="margin-bottom:24px; padding:30px;">
-      <div style="display:flex; justify-content:space-between; margin-bottom:20px; font-family:'Oswald'; font-size:18px; flex-wrap:wrap; gap:10px;">
-        <div>Стоимость спина: <span style="color:var(--gold);">${SPIN_COST} очков</span></div>
-        <div>Баланс: <span style="color:var(--gold);">${state.me.points || 0}</span></div>
-      </div>
-      <div class="roulette-wrap">
-        <div class="center-line"></div>
-        <div class="marker-top"></div>
-        <div class="marker-bottom"></div>
-        <div id="rouletteTape" style="display:flex; will-change:transform;"></div>
-      </div>
-      <div style="margin-top:30px; text-align:center;">
-        <button class="btn-primary" id="spinBtn" data-action="spin" style="padding:16px 50px; font-size:20px; border-radius:12px; box-shadow:0 0 30px rgba(251,191,36,0.4);">🎰 КРУТИТЬ</button>
-      </div>
-      <p style="margin-top:18px; font-size:12px; color:var(--muted); text-align:center;">
-        Призы сохраняются в базе — выдаст создатель или модератор.
-      </p>
-    </div>
-  `;
-}
-
-function initRouletteTape() {
-  const tape = $('rouletteTape');
-  if (!tape) return;
-  let html = '';
-  for (let i = 0; i < 20; i++) html += cardHTML(PRIZES[Math.floor(Math.random() * PRIZES.length)]);
-  tape.innerHTML = html;
-  tape.style.transform = 'translateX(0)';
-}
-
-async function spinRoulette() {
-  const btn = $('spinBtn');
-  if (btn && btn.disabled) return;
-  if ((state.me.points || 0) < SPIN_COST) return toast(`Нужно ${SPIN_COST} очков`, 'err');
-
-  try {
-    if (btn) btn.disabled = true;
-    await runTransaction(db, async (tx) => {
-      const ref = doc(db, 'users', state.me.uid);
-      const snap = await tx.get(ref);
-      if (!snap.exists()) throw new Error('Профиль не найден');
-      const pts = snap.data().points || 0;
-      if (pts < SPIN_COST) throw new Error('NO_POINTS');
-      tx.update(ref, { points: pts - SPIN_COST });
-    });
-  } catch (err) {
-    if (btn) btn.disabled = false;
-    toast(err.message === 'NO_POINTS' ? `Нужно ${SPIN_COST} очков` : 'Ошибка: ' + err.message, 'err');
-    return;
-  }
-
-  state.me.points = (state.me.points || 0) - SPIN_COST;
-  $('topBalance').textContent = state.me.points;
-
-  const winner = PRIZES[Math.floor(Math.random() * PRIZES.length)];
-  const tape = $('rouletteTape');
-  if (tape) {
-    const slots = [];
-    for (let i = 0; i < 60; i++) slots.push(i === 50 ? winner : PRIZES[Math.floor(Math.random() * PRIZES.length)]);
-    tape.innerHTML = slots.map(cardHTML).join('');
-    tape.style.transition = 'none';
-    tape.style.transform = 'translateX(0px)';
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        const targetX = -(50 * 140) + 300;
-        tape.style.transition = 'transform 5s cubic-bezier(.14,.72,.16,1)';
-        tape.style.transform = `translateX(${targetX}px)`;
-      });
-    });
-  }
-
-  setTimeout(async () => {
-    if (btn) btn.disabled = false;
-    try {
-      await addDoc(collection(db, 'prizes'), {
-        uid: state.me.uid,
-        userName: state.me.name,
-        prizeName: winner.name,
-        status: 'pending',
-        createdAt: Date.now()
-      });
-    } catch (e) { console.error(e); }
-    confetti({
-      particleCount: 150, spread: 70, origin: { y: 0.6 },
-      colors: ['#fbbf24', '#10b981', '#3b82f6', '#ffffff']
-    });
-    toast(`ВЫ ВЫБИЛИ: <b>${winner.name}</b>`, 'gold');
-    render();
-  }, 5200);
-}
-
-/* ---------------- ДЕЛЕГИРОВАНИЕ КЛИКОВ ---------------- */
+/* ---------------- ДЕЛЕГИРОВАНИЕ ---------------- */
 document.addEventListener('click', (e) => {
   const tab = e.target.closest('.auth-tab');
   if (tab) { switchAuthTab(tab.dataset.tab); return; }
@@ -1434,42 +1736,50 @@ document.addEventListener('click', (e) => {
   const action = el.dataset.action;
   const id = el.dataset.id;
   const uid = el.dataset.uid;
+  const name = el.dataset.name;
 
   if (action === 'logout') return logout();
   if (action === 'open-report') return openReportModal();
   if (action === 'open-rank') return openRankModal();
   if (action === 'open-quest') return openSubmitQuestModal(id);
+  if (action === 'open-avatar') return openAvatarModal();
   if (action === 'go-admin') { window.location.hash = '#admin'; return; }
-  if (action === 'admin-tab') { currentAdminTab = el.dataset.tab; render(); return; }
+  if (action === 'admin-tab') { currentAdminTab = el.dataset.tab; currentProfileView = null; render(); return; }
+  if (action === 'view-profile') { currentProfileView = uid; render(); return; }
+  if (action === 'close-profile') { currentProfileView = null; render(); return; }
   if (action === 'approve-user') return approveUser(uid);
-  if (action === 'reject-user') return rejectUser(uid);
+  if (action === 'reject-user') return rejectUser(uid, name);
   if (action === 'toggle-mod') return toggleMod(uid);
   if (action === 'approve-report') return approveReport(id, uid);
-  if (action === 'reject-report') return rejectReport(id);
+  if (action === 'reject-report') return rejectReport(id, name);
   if (action === 'create-quest') return createQuest();
   if (action === 'delete-quest') return deleteQuest(id);
   if (action === 'approve-claim') return approveClaim(id, uid, el.dataset.reward);
-  if (action === 'reject-claim') return rejectClaim(id);
+  if (action === 'reject-claim') return rejectClaim(id, name);
   if (action === 'give-prize') return givePrize(id);
   if (action === 'approve-rank') return approveRank(id, uid, el.dataset.rank);
-  if (action === 'reject-rank') return rejectRank(id);
+  if (action === 'reject-rank') return rejectRank(id, name);
   if (action === 'spin') return spinRoulette();
+  if (action === 'close-prize') return closePrizeModal();
   if (action === 'close-modal') return closeModal(el.dataset.modal);
 });
 
-/* ---------------- ИНИЦИАЛИЗАЦИЯ UI ---------------- */
+/* ---------------- INIT ---------------- */
 $('loginForm').addEventListener('submit', handleLogin);
 $('registerForm').addEventListener('submit', handleRegister);
 $('reportForm').addEventListener('submit', submitReport);
 $('questForm').addEventListener('submit', submitQuestProof);
 $('rankForm').addEventListener('submit', submitRankChange);
+$('avatarForm').addEventListener('submit', saveAvatar);
 
 $('regRank').innerHTML = RANKS.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
 $('reqRank').innerHTML = RANKS.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
 
-window.addEventListener('hashchange', () => { reload(); });
+window.addEventListener('hashchange', () => {
+  currentProfileView = null;
+  reload();
+});
 
-/* если страница открыта без хеша — на главную */
 if (!window.location.hash) window.location.hash = '#home';
 </script>
 </body>
