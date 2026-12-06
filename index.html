@@ -919,7 +919,8 @@ async function spinRoulette() {
   } catch (err) {
     rouletteSpinning = false;
     if (btn) btn.disabled = false;
-    toast(err.message === 'NO_POINTS' ? `Нужно ${SPIN_COST} очков` : 'Ошибка', 'err');
+    console.error(err);
+    toast(err.message === 'NO_POINTS' ? `Нужно ${SPIN_COST} очков` : 'Ошибка: ' + err.message, 'err');
     return;
   }
 
