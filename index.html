@@ -36,7 +36,6 @@
     overflow-x: hidden;
   }
 
-  /* ТАКТИЧЕСКАЯ СЕТКА И СВЕЧЕНИЕ ЗА МЫШКОЙ */
   .bg-grid {
     position: fixed; inset: 0; z-index: -2;
     background-size: 40px 40px;
@@ -178,7 +177,7 @@
   .hero-banner { position: relative; width: 100%; border-radius: 24px; overflow: hidden; margin-bottom: 30px; border: 1px solid var(--border); background: rgba(14, 21, 35, 0.6); backdrop-filter: blur(16px); padding: 50px 40px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.7); }
   .hero-content h1 { font-family: 'Oswald', sans-serif; font-size: 42px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; text-shadow: 0 0 20px rgba(59,130,246,0.5); }
   .hero-content p { font-size: 16px; color: #cbd5e1; max-width: 500px; font-weight: 600; }
-  
+
   .tactical-clock { text-align: right; font-family: 'Oswald', sans-serif; }
   .tactical-clock .time { font-size: 54px; font-weight: 700; color: var(--blue); text-shadow: 0 0 20px rgba(59,130,246,0.6); line-height: 1; }
   .tactical-clock .greeting { font-size: 20px; color: var(--gold); letter-spacing: 2px; text-transform: uppercase; margin-top: 5px; }
@@ -188,7 +187,7 @@
 
   .empty { color: var(--muted); font-size: 14px; padding: 20px; text-align: center; background: rgba(0,0,0,0.2); border-radius: 12px; border: 1px dashed var(--border); }
   .hidden { display: none !important; }
-  
+
   .profile-card { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
   .profile-avatar { width: 90px; height: 90px; border-radius: 50%; display: grid; place-items: center; font-family: 'Oswald', sans-serif; font-size: 30px; background: var(--panel-solid); border: 3px solid var(--border); overflow: hidden; }
   .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -207,6 +206,22 @@
 
   footer { text-align: center; padding: 30px 20px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); margin-top: 40px; position: relative; z-index: 10; }
   footer b { color: var(--gold); font-family: 'Oswald', sans-serif; letter-spacing: 1px; }
+
+  .history-list { max-height: 400px; overflow-y: auto; padding-right: 5px; }
+  .history-list::-webkit-scrollbar { width: 6px; }
+  .history-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  .clickable-user { cursor: pointer; color: var(--blue); font-weight: 700; transition: 0.2s; }
+  .clickable-user:hover { color: var(--gold); text-decoration: underline; }
+
+  .online-grid { display: flex; flex-wrap: wrap; gap: 15px; }
+  .online-user { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.05); padding: 8px 15px; border-radius: 20px; border: 1px solid var(--border); cursor: pointer; transition: 0.2s; }
+  .online-user:hover { border-color: var(--green); background: rgba(16,185,129,0.1); }
+  .online-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; box-shadow: 0 0 10px var(--green); }
+
+  .user-card { display: flex; align-items: center; gap: 15px; padding: 15px; background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: 14px; cursor: pointer; transition: 0.2s; margin-bottom: 10px; }
+  .user-card:hover { border-color: var(--blue); background: rgba(59,130,246,0.05); }
+  .user-ava { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; font-weight: 700; background: var(--panel-solid); border: 2px solid var(--border); overflow: hidden; flex-shrink: 0; }
+  .user-ava img { width: 100%; height: 100%; object-fit: cover; }
 </style>
 </head>
 <body>
@@ -236,10 +251,14 @@
     <form id="registerForm" class="hidden">
       <div class="form-group"><label>Игровой ник</label><input type="text" id="regName" class="input" required minlength="2" placeholder="Riley Blackwood"></div>
       <div class="form-group"><label>Номер аккаунта</label><input type="text" id="regId" class="input" required placeholder="4361956"></div>
+      <div class="form-group"><label>Банковский счёт</label><input type="text" id="regBank" class="input" required placeholder="1234 5678 9012 3456"></div>
       <div class="form-group"><label>Звание</label><select id="regRank" class="input"></select></div>
       <div class="form-group"><label>Ссылка на статистику</label><input type="url" id="regStats" class="input" required placeholder="https://..."></div>
       <div class="form-group"><label>Ссылка на ВК</label><input type="url" id="regVK" class="input" required placeholder="https://vk.com/..."></div>
-      <div class="form-group"><label>Пароль</label><input type="password" id="regPass" class="input" required minlength="6"></div>
+      <div class="form-group">
+        <label>Пароль</label>
+        <input type="password" id="regPass" class="input" required minlength="6" onfocus="showPasswordWarning(this)">
+      </div>
       <button type="submit" class="btn-primary" style="width:100%; margin-top:10px;">Отправить заявку</button>
     </form>
   </div>
@@ -258,6 +277,7 @@
         <a href="#reports" id="nav-reports">Отчёты</a>
         <a href="#roulette" id="nav-roulette">Рулетка</a>
         <a href="#weekly" id="nav-weekly">Задания</a>
+        <a href="#users" id="nav-users">Пользователи</a>
         <a href="#profile" id="nav-profile">Профиль</a>
         <a href="#admin" id="nav-admin" style="display:none; color:var(--purple);">Админ-панель</a>
       </nav>
@@ -285,6 +305,21 @@
   </div>
 </div>
 
+<!-- МОДАЛКА ПРЕДУПРЕЖДЕНИЯ О ПАРОЛЕ -->
+<div class="modal" id="passwordWarningModal">
+  <div class="modal-card" style="border-color:var(--red);">
+    <h2 class="modal-title" style="color:var(--red); margin-bottom:15px;">ВНИМАНИЕ!</h2>
+    <p style="font-size:15px; color:var(--text); line-height:1.6; margin-bottom:20px;">
+      <b>Никогда не используйте свои реальные пароли</b> от почты, соцсетей или других игровых аккаунтов на этом сайте.
+      Придумайте <b>уникальный пароль</b>, который будете использовать только здесь.
+      Это ваша личная безопасность.
+    </p>
+    <div class="modal-actions">
+      <button type="button" class="btn-primary" style="width:100%;" data-action="close-password-modal">Я ПОНЯЛ, ПРОДОЛЖИТЬ</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="logoutModal">
   <div class="modal-card" style="text-align:center;">
     <h2 class="modal-title" style="color:var(--red); margin-bottom:10px;">ВЫХОД</h2>
@@ -296,6 +331,7 @@
   </div>
 </div>
 
+<!-- ОСТАЛЬНЫЕ МОДАЛКИ -->
 <div class="modal" id="reportModal">
   <div class="modal-card">
     <h2 class="modal-title">Сдать отчёт</h2>
@@ -443,22 +479,20 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const initials = (name) => (name || '?').split(/[\s_.-]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
 
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 function playClick() {
-  try {
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(800, audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.1);
-    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.1);
-  } catch (e) {}
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.1);
+  gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.1);
 }
 document.addEventListener('click', (e) => {
   if (e.target.closest('button') || e.target.closest('.nav a') || e.target.closest('.admin-tab')) playClick();
@@ -468,14 +502,14 @@ function updateClock() {
   const now = new Date();
   const mskTime = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Moscow' }));
   const hours = mskTime.getHours();
-  
+
   let greeting = 'Доброй ночи';
   if (hours >= 5 && hours < 10) greeting = 'Доброе утро';
   else if (hours >= 10 && hours < 19) greeting = 'Добрый день';
   else if (hours >= 19 && hours < 24) greeting = 'Добрый вечер';
-  
+
   const timeStr = mskTime.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  
+
   const el = document.getElementById('tacticalClock');
   const greetEl = document.getElementById('tacticalGreeting');
   if (el) el.textContent = timeStr;
@@ -525,9 +559,19 @@ let registering = false;
 let currentAdminTab = 'users';
 let currentQuestToSubmit = null;
 let currentProfileView = null;
+let previousHash = '';
 let rejectContext = null;
 let rouletteSpinning = false;
 let rouletteResult = null;
+let passwordWarned = false;
+
+window.showPasswordWarning = function(el) {
+    if (!passwordWarned) {
+        passwordWarned = true;
+        $('passwordWarningModal').classList.add('open');
+        el.blur();
+    }
+};
 
 function hideAllScreens() { ['loading', 'authRoot', 'pendingRoot'].forEach(id => $(id).classList.add('hidden')); $('appRoot').classList.add('hidden'); }
 function showAuth() { hideAllScreens(); $('authRoot').classList.remove('hidden'); }
@@ -540,7 +584,7 @@ function showPending(profile) {
   const color = isRejected || isBanned ? 'var(--red)' : 'var(--gold)';
   const text = isBanned ? 'Ваш доступ заблокирован.' : isRejected ? 'Заявку отклонил создатель.' : 'Аккаунт ждёт одобрения.';
   const reason = isBanned ? profile.banReason : (isRejected ? profile.rejectReason : null);
-  
+
   $('pendingBox').innerHTML = `
     <div style="text-align:center; margin-bottom:20px;">
       <div class="shield" style="margin:0 auto 15px; width:60px; height:65px; font-size:16px;">LVPD</div>
@@ -573,9 +617,19 @@ async function bootUser(user) {
     state.isStaff = state.isAdmin || profile.role === 'moderator';
     state.me = profile;
     state.myAvatar = profile.avatar || '';
-    
-    await refresh(false); 
-    
+
+    const now = Date.now();
+    const lastFree = state.me.lastFreeSpin || 0;
+    const hours32 = 32 * 60 * 60 * 1000;
+    if (now - lastFree > hours32) {
+      await updateDoc(doc(db, 'users', user.uid), { freeSpins: increment(1), lastFreeSpin: now });
+      state.me.freeSpins = (state.me.freeSpins || 0) + 1;
+      state.me.lastFreeSpin = now;
+      toast('🎁 Вам начислен 1 бесплатный прокрут (прошло 32 часа)!', 'success');
+    }
+
+    await updateDoc(doc(db, 'users', user.uid), { lastSeen: Date.now() });
+    await refresh(false);
     showApp();
   } catch (err) { console.error(err); booted = false; toast('Ошибка: ' + (err.message || err), 'err'); }
 }
@@ -595,17 +649,27 @@ async function handleRegister(e) {
     const key = nickKey(name);
     if ((await getDoc(doc(db, 'nicknames', key))).exists()) { registering = false; return toast('Ник занят', 'err'); }
     const cred = await createUserWithEmailAndPassword(auth, emailFor(name), $('regPass').value);
+
+    // Ждём, пока Firebase официально подтвердит вход
+    await new Promise(r => setTimeout(r, 1000));
+
     await setDoc(doc(db, 'users', cred.user.uid), {
-      name, nameKey: key, id: $('regId').value.trim(), rank: $('regRank').value,
+      name, nameKey: key, id: $('regId').value.trim(), bankAccount: $('regBank').value.trim(), rank: $('regRank').value,
       statsLink: $('regStats').value.trim(), vkLink: $('regVK').value.trim(),
-      avatar: '', status: 'pending', role: 'user', points: 0, rejectReason: '', banReason: '', createdAt: Date.now()
+      avatar: '', status: 'pending', role: 'user', points: 0, freeSpins: 0, lastFreeSpin: Date.now(),
+      rejectReason: '', banReason: '', createdAt: Date.now(), lastSeen: Date.now()
     });
     await setDoc(doc(db, 'nicknames', key), { uid: cred.user.uid, name, createdAt: Date.now() });
     registering = false;
     await bootUser(cred.user);
     toast('Заявка отправлена!', 'success');
     notifyVK(`🆕 Заявка: ${name} (${$('regRank').value})`);
-  } catch (err) { registering = false; try { if (auth.currentUser) await signOut(auth); } catch (_) {} toast(authError(err), 'err'); }
+  } catch (err) {
+    registering = false;
+    try { if (auth.currentUser) await signOut(auth); } catch (_) {}
+    toast(authError(err), 'err');
+    console.error(err);
+  }
 }
 
 async function logout() {
@@ -632,28 +696,29 @@ async function refresh(lite = false) {
   state.myClaims = cSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
 
   if (!lite) {
-    const [qSnap, hSnap] = await Promise.all([
+    const [qSnap, hSnap, uSnap, adSnap] = await Promise.all([
       getDocs(query(collection(db, 'quests'), where('week', '==', wk))),
-      getDocs(query(collection(db, 'rouletteHistory'), orderBy('createdAt', 'desc'), limit(50)))
+      getDocs(query(collection(db, 'rouletteHistory'), orderBy('createdAt', 'desc'), limit(50))),
+      getDocs(collection(db, 'users')),
+      getDocs(collection(db, 'admins'))
     ]);
+
     state.quests = qSnap.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
     state.rouletteHistory = hSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    state.users = uSnap.docs.map(d => Object.assign({ uid: d.id }, d.data())).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    state.adminUids = adSnap.docs.map(d => d.id);
 
     if (state.isStaff) {
-      const [uSnap, prSnap, pcSnap, rrSnap, pzSnap, adSnap] = await Promise.all([
-        getDocs(collection(db, 'users')),
+      const [prSnap, pcSnap, rrSnap, pzSnap] = await Promise.all([
         getDocs(query(collection(db, 'reports'), where('status', '==', 'pending'))),
         getDocs(query(collection(db, 'claims'), where('status', '==', 'pending'))),
         getDocs(collection(db, 'rankRequests')),
-        getDocs(collection(db, 'prizes')),
-        getDocs(collection(db, 'admins'))
+        getDocs(collection(db, 'prizes'))
       ]);
-      state.users = uSnap.docs.map(d => Object.assign({ uid: d.id }, d.data())).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
       state.pendingReports = prSnap.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
       state.pendingClaims = pcSnap.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
       state.rankRequests = rrSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
       state.prizes = pzSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
-      state.adminUids = adSnap.docs.map(d => d.id);
     }
   }
 
@@ -670,6 +735,12 @@ async function reload() {
   catch (err) { toast('Ошибка: ' + (err.message || err), 'err'); }
 }
 
+setInterval(async () => {
+  if (state.currentUser && state.currentUser !== 'GUEST') {
+    try { await updateDoc(doc(db, 'users', state.me.uid), { lastSeen: Date.now() }); } catch(e){}
+  }
+}, 60000);
+
 function render() {
   const u = state.me;
   if (!u) return;
@@ -681,17 +752,67 @@ function render() {
   $('nav-admin').style.display = state.isStaff ? 'block' : 'none';
 
   const hash = window.location.hash || '#home';
+
+  // Отрисовка публичного профиля (перекрывает всё остальное)
+  if (currentProfileView) {
+      $('app').innerHTML = `
+          <div style="margin-bottom:20px;"><button class="btn-secondary btn-sm" data-action="close-profile">← Назад</button></div>
+          ${renderPublicProfile(currentProfileView)}
+      `;
+      return;
+  }
+
   document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === hash));
 
   const appEl = $('app');
   if (hash === '#reports') appEl.innerHTML = renderReports();
   else if (hash === '#roulette') { appEl.innerHTML = renderRoulette(); if (rouletteResult) { showPrizeModal(rouletteResult); rouletteResult = null; } else if (!rouletteSpinning) initRouletteTape(); }
   else if (hash === '#weekly') appEl.innerHTML = renderWeekly();
+  else if (hash === '#users') appEl.innerHTML = renderUsers();
   else if (hash === '#profile') appEl.innerHTML = renderProfile();
   else if (hash === '#admin') appEl.innerHTML = state.isStaff ? renderAdmin() : '<div class="card">Доступ запрещён</div>';
   else appEl.innerHTML = renderHome();
 
   updateClock();
+}
+
+function renderUsers() {
+  const now = Date.now();
+  const online = state.users.filter(x => x.status === 'approved' && (now - (x.lastSeen || 0)) < 120000).sort((a,b) => (b.lastSeen||0) - (a.lastSeen||0));
+  const offline = state.users.filter(x => x.status === 'approved' && (now - (x.lastSeen || 0)) >= 120000).sort((a,b) => (b.lastSeen||0) - (a.lastSeen||0));
+
+  const renderUserCard = (u, isOnline) => {
+      const ava = u.avatar ? `<img src="${esc(u.avatar)}">` : initials(u.name);
+      let status = '<span style="color:var(--green); font-weight:800;">В сети</span>';
+      if (!isOnline) {
+          const diff = Math.floor((now - u.lastSeen) / 60000);
+          let timeStr = diff < 60 ? `${diff} мин. назад` : (diff < 1440 ? `${Math.floor(diff/60)} ч. назад` : `${Math.floor(diff/1440)} дн. назад`);
+          status = `<span style="color:var(--muted);">Был(а) ${timeStr}</span>`;
+      }
+      return `
+      <div class="user-card" data-action="view-profile" data-uid="${esc(u.uid)}">
+          <div class="user-ava">${ava}</div>
+          <div style="flex:1;">
+              <div style="font-family:'Oswald'; font-size:18px; font-weight:700;">${esc(u.name)} ${state.adminUids.includes(u.uid) ? '👑' : (u.role === 'moderator' ? '🛡' : '')}</div>
+              <div style="font-size:12px; color:var(--muted); margin-bottom:4px;">${esc(u.rank || '-')}</div>
+              <div style="font-size:12px;">${status}</div>
+          </div>
+      </div>`;
+  };
+
+  return `
+    <h1 style="font-family:'Oswald'; font-size:28px; margin-bottom:24px;">СОСТАВ ФРАКЦИИ</h1>
+
+    <div class="card" style="margin-bottom:20px; border-color:var(--green);">
+        <div class="card-head"><h2 style="color:var(--green);">В сети (${online.length})</h2></div>
+        ${online.length ? online.map(u => renderUserCard(u, true)).join('') : '<div class="empty">Никого нет</div>'}
+    </div>
+
+    <div class="card">
+        <div class="card-head"><h2>Не в сети (${offline.length})</h2></div>
+        ${offline.length ? offline.map(u => renderUserCard(u, false)).join('') : '<div class="empty">Никого нет</div>'}
+    </div>
+  `;
 }
 
 function renderHome() {
@@ -713,6 +834,7 @@ function renderHome() {
         <div class="msk">МОСКОВСКОЕ ВРЕМЯ</div>
       </div>
     </div>
+
     <div class="grid-2">
       <section class="card">
         <div class="card-head"><h2>Оперативная сводка</h2></div>
@@ -765,6 +887,7 @@ function renderProfile() {
           <h1 style="font-family:'Oswald'; font-size:32px; font-weight:700; letter-spacing:1px;">${esc(u.name).toUpperCase()}</h1>${badge}
         </div>
         <div style="color:var(--muted); font-size:15px; margin-top:8px;">Звание: <strong style="color:var(--text);">${esc(u.rank || '-')}</strong> | № <strong style="color:var(--text);">${esc(u.id || '-')}</strong></div>
+        <div style="color:var(--muted); font-size:15px; margin-top:4px;">Банк: <strong style="color:var(--gold);">${esc(u.bankAccount || 'Не указан')}</strong></div>
         <div style="margin-top:10px; display:flex; gap:15px; flex-wrap:wrap; font-size:13px;">
           ${u.statsLink ? `<a href="${esc(u.statsLink)}" target="_blank" style="color:var(--blue);">📊 Статистика</a>` : ''}
           ${u.vkLink ? `<a href="${esc(u.vkLink)}" target="_blank" style="color:#60a5fa;">🔗 ВКонтакте</a>` : ''}
@@ -798,12 +921,12 @@ function renderPublicProfile(uid) {
   const isMod = u.role === 'moderator';
   const avatarInner = u.avatar ? `<img src="${esc(u.avatar)}" alt="">` : initials(u.name);
   return `
-    <div style="margin-bottom:20px;"><button class="btn-secondary btn-sm" data-action="close-profile">← Назад</button></div>
     <div class="card profile-card">
       <div class="profile-avatar">${avatarInner}</div>
       <div style="flex:1;">
         <h1 style="font-family:'Oswald'; font-size:32px;">${esc(u.name).toUpperCase()} ${isCreator ? '👑' : (isMod ? '🛡' : '')}</h1>
         <div style="color:var(--muted); margin-top:8px;">Звание: <strong>${esc(u.rank || '-')}</strong> | № <strong>${esc(u.id || '-')}</strong></div>
+        <div style="color:var(--muted); margin-top:4px;">Банк: <strong style="color:var(--gold);">${esc(u.bankAccount || 'Не указан')}</strong></div>
         <div style="margin-top:10px; display:flex; gap:15px; font-size:13px;">
           ${u.statsLink ? `<a href="${esc(u.statsLink)}" target="_blank" style="color:var(--blue);">📊 Статистика</a>` : ''}
           ${u.vkLink ? `<a href="${esc(u.vkLink)}" target="_blank" style="color:#60a5fa;">🔗 ВКонтакте</a>` : ''}
@@ -865,12 +988,14 @@ function cardHTML(prize) {
 }
 
 function renderRoulette() {
+  const freeSpins = state.me.freeSpins || 0;
   return `
     <h1 style="font-family:'Oswald'; font-size:28px; margin-bottom:24px;">РУЛЕТКА</h1>
     <div class="card" style="margin-bottom:24px; padding:30px;">
       <div style="display:flex; justify-content:space-between; margin-bottom:20px; font-family:'Oswald'; font-size:18px; flex-wrap:wrap; gap:10px;">
         <div>Стоимость: <span style="color:var(--gold);">${SPIN_COST} очков</span></div>
         <div>Баланс: <span style="color:var(--gold);">${state.me.points || 0}</span></div>
+        <div>Бесплатные прокруты: <span style="color:var(--green);">${freeSpins}</span></div>
       </div>
       <div class="roulette-wrap">
         <div class="center-line"></div>
@@ -878,16 +1003,23 @@ function renderRoulette() {
         <div class="marker-bottom"></div>
         <div id="rouletteTape" style="display:flex; will-change:transform;"></div>
       </div>
-      <div style="margin-top:30px; text-align:center;">
-        <button class="btn-primary" id="spinBtn" data-action="spin" style="padding:16px 50px; font-size:20px;">🎰 КРУТИТЬ</button>
+      <div style="margin-top:30px; text-align:center; display:flex; justify-content:center; gap:20px; flex-wrap:wrap;">
+        <button class="btn-primary" id="spinBtnPoints" data-action="spin-points" style="padding:16px 30px; font-size:18px;">🎰 Крутить за ${SPIN_COST} очков</button>
+        <button class="btn-secondary" id="spinBtnFree" data-action="spin-free" style="padding:16px 30px; font-size:18px;">🎁 Крутить бесплатно (${freeSpins})</button>
       </div>
     </div>
+
     <section class="card">
-      <div class="card-head"><h2>История</h2></div>
-      ${state.rouletteHistory.length ? state.rouletteHistory.map(h => `<div class="admin-item" style="margin-bottom:8px;">
-        <div class="admin-info"><div class="admin-name">${esc(h.userName)}</div><div class="admin-sub">${esc(h.prizeName)}</div></div>
-        <div style="font-size:12px; color:var(--muted);">${new Date(h.createdAt).toLocaleString('ru-RU')}</div>
-      </div>`).join('') : '<div class="empty">Пусто</div>'}
+      <div class="card-head"><h2>История (последние 50)</h2></div>
+      <div class="history-list">
+        ${state.rouletteHistory.length ? state.rouletteHistory.map(h => `<div class="admin-item" style="margin-bottom:8px; padding:12px;">
+          <div class="admin-info">
+            <div class="admin-name"><span class="clickable-user" data-action="view-profile" data-uid="${esc(h.uid)}">${esc(h.userName)}</span></div>
+            <div class="admin-sub">Выиграл: <span style="color:var(--gold);">${esc(h.prizeName)}</span></div>
+          </div>
+          <div style="font-size:12px; color:var(--muted);">${new Date(h.createdAt).toLocaleString('ru-RU', {hour:'2-digit', minute:'2-digit'})}</div>
+        </div>`).join('') : '<div class="empty">Пусто</div>'}
+      </div>
     </section>`;
 }
 
@@ -900,31 +1032,54 @@ function initRouletteTape() {
   tape.style.transform = 'translateX(0)';
 }
 
-async function spinRoulette() {
+async function spinRoulette(isFree = false) {
   if (rouletteSpinning) return;
-  const btn = $('spinBtn');
-  if (btn && btn.disabled) return;
-  if ((state.me.points || 0) < SPIN_COST) return toast(`Нужно ${SPIN_COST} очков`, 'err');
+
+  const btnPoints = $('spinBtnPoints');
+  const btnFree = $('spinBtnFree');
+  if (btnPoints) btnPoints.disabled = true;
+  if (btnFree) btnFree.disabled = true;
+
+  const hasFree = (state.me.freeSpins || 0) > 0;
+  if (isFree && !hasFree) {
+      if (btnPoints) btnPoints.disabled = false;
+      if (btnFree) btnFree.disabled = false;
+      return toast('У вас нет бесплатных прокрутов!', 'err');
+  }
+  if (!isFree && (state.me.points || 0) < SPIN_COST) {
+      if (btnPoints) btnPoints.disabled = false;
+      if (btnFree) btnFree.disabled = false;
+      return toast(`Нужно ${SPIN_COST} очков`, 'err');
+  }
 
   rouletteSpinning = true;
-  if (btn) btn.disabled = true;
 
   try {
     await runTransaction(db, async (tx) => {
       const ref = doc(db, 'users', state.me.uid);
       const snap = await tx.get(ref);
-      if (!snap.exists() || (snap.data().points || 0) < SPIN_COST) throw new Error('NO_POINTS');
-      tx.update(ref, { points: snap.data().points - SPIN_COST });
+      const data = snap.data();
+      if (isFree) {
+        if (data.freeSpins <= 0) throw new Error('NO_FREE_SPINS');
+        tx.update(ref, { freeSpins: increment(-1) });
+      } else {
+        if (data.points < SPIN_COST) throw new Error('NO_POINTS');
+        tx.update(ref, { points: increment(-SPIN_COST) });
+      }
     });
   } catch (err) {
     rouletteSpinning = false;
-    if (btn) btn.disabled = false;
-    console.error(err);
-    toast(err.message === 'NO_POINTS' ? `Нужно ${SPIN_COST} очков` : 'Ошибка: ' + err.message, 'err');
+    if (btnPoints) btnPoints.disabled = false;
+    if (btnFree) btnFree.disabled = false;
+    toast(err.message === 'NO_POINTS' ? `Нужно ${SPIN_COST} очков` : (err.message === 'NO_FREE_SPINS' ? 'Нет бесплатных прокрутов' : 'Ошибка'), 'err');
     return;
   }
 
-  state.me.points -= SPIN_COST;
+  if (isFree) {
+    state.me.freeSpins -= 1;
+  } else {
+    state.me.points -= SPIN_COST;
+  }
   $('topBalance').textContent = state.me.points;
 
   const winner = pickPrizeWeighted();
@@ -951,19 +1106,21 @@ async function spinRoulette() {
   }
 
   setTimeout(async () => {
-    if (btn) btn.disabled = false;
     rouletteSpinning = false;
     rouletteResult = winner;
 
     try {
       if (winner.name === '+1 прокрут') {
-        await updateDoc(doc(db, 'users', state.me.uid), { points: increment(SPIN_COST) });
-        state.me.points += SPIN_COST;
+        await updateDoc(doc(db, 'users', state.me.uid), { freeSpins: increment(1) });
+        state.me.freeSpins = (state.me.freeSpins || 0) + 1;
+      } else {
+        await addDoc(collection(db, 'prizes'), { uid: state.me.uid, userName: state.me.name, prizeName: winner.name, status: 'pending', createdAt: Date.now() });
       }
-      
+
       await addDoc(collection(db, 'rouletteHistory'), { uid: state.me.uid, userName: state.me.name, prizeName: winner.name, prizeRarity: winner.rarity, createdAt: Date.now() });
-      await addDoc(collection(db, 'prizes'), { uid: state.me.uid, userName: state.me.name, prizeName: winner.name, status: 'pending', createdAt: Date.now() });
-    } catch (e) {}
+      await refresh(false);
+
+    } catch (e) { console.error(e); }
 
     if (window.location.hash === '#roulette' || !window.location.hash) { showPrizeModal(winner); rouletteResult = null; }
     notifyVK(`🎰 ${state.me.name} выбил: ${winner.name}`);
@@ -1020,7 +1177,7 @@ function adminUsers() {
   const banned = state.users.filter(u => u.status === 'banned');
   const others = state.users.filter(u => u.status === 'approved');
   let html = '';
-  
+
   if (pending.length) {
     html += `<div style="margin-bottom:20px;"><h3 style="font-family:'Oswald'; color:var(--gold); margin-bottom:12px;">⏳ ОЖИДАЮТ (${pending.length})</h3>`;
     html += pending.map(u => `<div class="admin-item pending">
@@ -1028,7 +1185,7 @@ function adminUsers() {
       <div class="admin-actions"><button class="btn-primary btn-sm" data-action="approve-user" data-uid="${esc(u.uid)}">✓</button><button class="btn-danger btn-sm" data-action="reject-user" data-uid="${esc(u.uid)}" data-name="${esc(u.name)}">✕</button></div>
     </div>`).join('') + `</div>`;
   }
-  
+
   if (banned.length) {
     html += `<div style="margin-bottom:20px;"><h3 style="font-family:'Oswald'; color:var(--red); margin-bottom:12px;">🚫 ДЕАКТИВИРОВАНЫ (${banned.length})</h3>`;
     html += banned.map(u => `<div class="admin-item" style="border-color:rgba(239,68,68,0.3); background:rgba(239,68,68,0.05);">
@@ -1041,16 +1198,18 @@ function adminUsers() {
   html += others.map(u => {
     const isC = state.adminUids.includes(u.uid);
     const isM = u.role === 'moderator';
-    
+
     const givePointsBtn = state.isAdmin ? `<button class="btn-secondary btn-sm" data-action="give-points" data-name="${esc(u.name)}" style="color:var(--gold); border-color:var(--gold);">+ Баллы</button>` : '';
-    
+    const giveSpinBtn = state.isAdmin ? `<button class="btn-secondary btn-sm" data-action="give-spins" data-name="${esc(u.name)}" style="color:var(--green); border-color:var(--green);">+ Спин</button>` : '';
+
     const actions = isC ? '<span style="color:var(--gold); font-weight:800;">СОЗДАТЕЛЬ</span>' :
       `<button class="btn-secondary btn-sm" data-action="view-profile" data-uid="${esc(u.uid)}">👁</button>
        <button class="btn-secondary btn-sm" data-action="toggle-mod" data-uid="${esc(u.uid)}">${isM ? 'Снять' : 'Модер'}</button>
        ${givePointsBtn}
+       ${giveSpinBtn}
        <button class="btn-danger btn-sm" data-action="ban-user" data-uid="${esc(u.uid)}" data-name="${esc(u.name)}">Деактив.</button>`;
-       
-    return `<div class="admin-item"><div class="admin-info"><div class="admin-name">${esc(u.name)} ${isC ? '👑' : (isM ? '🛡' : '')}</div><div class="admin-sub">${esc(u.rank || '-')} | № ${esc(u.id || '-')} | Очков: ${u.points || 0}</div></div><div class="admin-actions">${actions}</div></div>`;
+
+    return `<div class="admin-item"><div class="admin-info"><div class="admin-name">${esc(u.name)} ${isC ? '👑' : (isM ? '🛡' : '')}</div><div class="admin-sub">${esc(u.rank || '-')} | № ${esc(u.id || '-')} | Очков: ${u.points || 0} | Спинов: ${u.freeSpins || 0}</div></div><div class="admin-actions">${actions}</div></div>`;
   }).join('') + `</div>`;
   return `<div class="card-head"><h2>Аккаунты</h2></div>${html}`;
 }
@@ -1062,6 +1221,18 @@ function promptGivePoints(name) {
     if (u) {
       updateDoc(doc(db, 'users', u.uid), { points: increment(parseInt(pts)) })
         .then(() => { toast(`Выдано ${pts} баллов`, 'success'); notifyVK(`💰 ${name} получил ${pts} баллов`); reload(); })
+        .catch(e => toast(e.message, 'err'));
+    }
+  }
+}
+
+function promptGiveSpin(name) {
+  const spins = prompt(`Сколько бесплатных прокрутов выдать игроку ${name}?`);
+  if (spins && !isNaN(spins) && parseInt(spins) > 0) {
+    const u = state.users.find(x => x.name === name);
+    if (u) {
+      updateDoc(doc(db, 'users', u.uid), { freeSpins: increment(parseInt(spins)) })
+        .then(() => { toast(`Выдано ${spins} спинов`, 'success'); notifyVK(`🎰 ${name} получил ${spins} бесплатных прокрутов`); reload(); })
         .catch(e => toast(e.message, 'err'));
     }
   }
@@ -1163,7 +1334,27 @@ document.addEventListener('click', (e) => {
   if (!el) return;
   const a = el.dataset.action, id = el.dataset.id, uid = el.dataset.uid, name = el.dataset.name;
 
+  if (a === 'close-password-modal') {
+    closeModal('passwordWarningModal');
+    document.getElementById('regPass').focus();
+    return;
+  }
+
+  if (a === 'view-profile') {
+      previousHash = window.location.hash;
+      currentProfileView = uid;
+      render();
+      return;
+  }
+  if (a === 'close-profile') {
+      currentProfileView = null;
+      render();
+      return;
+  }
+
   if (a === 'give-points') return promptGivePoints(name);
+  if (a === 'give-spins') return promptGiveSpin(name);
+
   if (a === 'logout') return logout();
   if (a === 'open-logout') return openModal('logoutModal');
   if (a === 'open-report') return openReportModal();
@@ -1172,8 +1363,6 @@ document.addEventListener('click', (e) => {
   if (a === 'open-avatar') return openAvatarModal();
   if (a === 'go-admin') { window.location.hash = '#admin'; return; }
   if (a === 'admin-tab') { currentAdminTab = el.dataset.tab; currentProfileView = null; render(); return; }
-  if (a === 'view-profile') { currentProfileView = uid; render(); return; }
-  if (a === 'close-profile') { currentProfileView = null; render(); return; }
   if (a === 'approve-user') return approveUser(uid);
   if (a === 'reject-user') return rejectUser(uid, name);
   if (a === 'ban-user') return banUser(uid, name);
@@ -1188,7 +1377,8 @@ document.addEventListener('click', (e) => {
   if (a === 'give-prize') return givePrize(id);
   if (a === 'approve-rank') return approveRank(id, uid, el.dataset.rank);
   if (a === 'reject-rank') return rejectRank(id, name);
-  if (a === 'spin') return spinRoulette();
+  if (a === 'spin-points') return spinRoulette(false);
+  if (a === 'spin-free') return spinRoulette(true);
   if (a === 'close-prize') return closePrizeModal();
   if (a === 'close-modal') return closeModal(el.dataset.modal);
   if (a === 'toggle-quest') return toggleQuest(id);
