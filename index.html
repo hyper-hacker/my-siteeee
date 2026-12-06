@@ -178,7 +178,7 @@
   .hero-banner { position: relative; width: 100%; border-radius: 24px; overflow: hidden; margin-bottom: 30px; border: 1px solid var(--border); background: rgba(14, 21, 35, 0.6); backdrop-filter: blur(16px); padding: 50px 40px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.7); }
   .hero-content h1 { font-family: 'Oswald', sans-serif; font-size: 42px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; text-shadow: 0 0 20px rgba(59,130,246,0.5); }
   .hero-content p { font-size: 16px; color: #cbd5e1; max-width: 500px; font-weight: 600; }
-
+  
   .tactical-clock { text-align: right; font-family: 'Oswald', sans-serif; }
   .tactical-clock .time { font-size: 54px; font-weight: 700; color: var(--blue); text-shadow: 0 0 20px rgba(59,130,246,0.6); line-height: 1; }
   .tactical-clock .greeting { font-size: 20px; color: var(--gold); letter-spacing: 2px; text-transform: uppercase; margin-top: 5px; }
@@ -188,7 +188,7 @@
 
   .empty { color: var(--muted); font-size: 14px; padding: 20px; text-align: center; background: rgba(0,0,0,0.2); border-radius: 12px; border: 1px dashed var(--border); }
   .hidden { display: none !important; }
-
+  
   .profile-card { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
   .profile-avatar { width: 90px; height: 90px; border-radius: 50%; display: grid; place-items: center; font-family: 'Oswald', sans-serif; font-size: 30px; background: var(--panel-solid); border: 3px solid var(--border); overflow: hidden; }
   .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -443,20 +443,22 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const initials = (name) => (name || '?').split(/[\s_.-]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
 
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 function playClick() {
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(800, audioCtx.currentTime);
-  osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.1);
-  gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start();
-  osc.stop(audioCtx.currentTime + 0.1);
+  try {
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.1);
+    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.1);
+  } catch (e) {}
 }
 document.addEventListener('click', (e) => {
   if (e.target.closest('button') || e.target.closest('.nav a') || e.target.closest('.admin-tab')) playClick();
@@ -466,14 +468,14 @@ function updateClock() {
   const now = new Date();
   const mskTime = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Moscow' }));
   const hours = mskTime.getHours();
-
+  
   let greeting = 'Доброй ночи';
   if (hours >= 5 && hours < 10) greeting = 'Доброе утро';
   else if (hours >= 10 && hours < 19) greeting = 'Добрый день';
   else if (hours >= 19 && hours < 24) greeting = 'Добрый вечер';
-
+  
   const timeStr = mskTime.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
+  
   const el = document.getElementById('tacticalClock');
   const greetEl = document.getElementById('tacticalGreeting');
   if (el) el.textContent = timeStr;
@@ -538,7 +540,7 @@ function showPending(profile) {
   const color = isRejected || isBanned ? 'var(--red)' : 'var(--gold)';
   const text = isBanned ? 'Ваш доступ заблокирован.' : isRejected ? 'Заявку отклонил создатель.' : 'Аккаунт ждёт одобрения.';
   const reason = isBanned ? profile.banReason : (isRejected ? profile.rejectReason : null);
-
+  
   $('pendingBox').innerHTML = `
     <div style="text-align:center; margin-bottom:20px;">
       <div class="shield" style="margin:0 auto 15px; width:60px; height:65px; font-size:16px;">LVPD</div>
@@ -571,10 +573,9 @@ async function bootUser(user) {
     state.isStaff = state.isAdmin || profile.role === 'moderator';
     state.me = profile;
     state.myAvatar = profile.avatar || '';
-
-    // ИСПРАВЛЕНИЕ: Загружаем ВСЕ данные при входе, чтобы админка не была пустой
-    await refresh(false);
-
+    
+    await refresh(false); 
+    
     showApp();
   } catch (err) { console.error(err); booted = false; toast('Ошибка: ' + (err.message || err), 'err'); }
 }
@@ -958,7 +959,7 @@ async function spinRoulette() {
         await updateDoc(doc(db, 'users', state.me.uid), { points: increment(SPIN_COST) });
         state.me.points += SPIN_COST;
       }
-
+      
       await addDoc(collection(db, 'rouletteHistory'), { uid: state.me.uid, userName: state.me.name, prizeName: winner.name, prizeRarity: winner.rarity, createdAt: Date.now() });
       await addDoc(collection(db, 'prizes'), { uid: state.me.uid, userName: state.me.name, prizeName: winner.name, status: 'pending', createdAt: Date.now() });
     } catch (e) {}
@@ -1018,7 +1019,7 @@ function adminUsers() {
   const banned = state.users.filter(u => u.status === 'banned');
   const others = state.users.filter(u => u.status === 'approved');
   let html = '';
-
+  
   if (pending.length) {
     html += `<div style="margin-bottom:20px;"><h3 style="font-family:'Oswald'; color:var(--gold); margin-bottom:12px;">⏳ ОЖИДАЮТ (${pending.length})</h3>`;
     html += pending.map(u => `<div class="admin-item pending">
@@ -1026,7 +1027,7 @@ function adminUsers() {
       <div class="admin-actions"><button class="btn-primary btn-sm" data-action="approve-user" data-uid="${esc(u.uid)}">✓</button><button class="btn-danger btn-sm" data-action="reject-user" data-uid="${esc(u.uid)}" data-name="${esc(u.name)}">✕</button></div>
     </div>`).join('') + `</div>`;
   }
-
+  
   if (banned.length) {
     html += `<div style="margin-bottom:20px;"><h3 style="font-family:'Oswald'; color:var(--red); margin-bottom:12px;">🚫 ДЕАКТИВИРОВАНЫ (${banned.length})</h3>`;
     html += banned.map(u => `<div class="admin-item" style="border-color:rgba(239,68,68,0.3); background:rgba(239,68,68,0.05);">
@@ -1039,15 +1040,15 @@ function adminUsers() {
   html += others.map(u => {
     const isC = state.adminUids.includes(u.uid);
     const isM = u.role === 'moderator';
-
-    const givePointsBtn = state.isAdmin ? `<button class="btn-secondary btn-sm" onclick="promptGivePoints('${esc(u.name)}')" style="color:var(--gold); border-color:var(--gold);">+ Баллы</button>` : '';
-
+    
+    const givePointsBtn = state.isAdmin ? `<button class="btn-secondary btn-sm" data-action="give-points" data-name="${esc(u.name)}" style="color:var(--gold); border-color:var(--gold);">+ Баллы</button>` : '';
+    
     const actions = isC ? '<span style="color:var(--gold); font-weight:800;">СОЗДАТЕЛЬ</span>' :
       `<button class="btn-secondary btn-sm" data-action="view-profile" data-uid="${esc(u.uid)}">👁</button>
        <button class="btn-secondary btn-sm" data-action="toggle-mod" data-uid="${esc(u.uid)}">${isM ? 'Снять' : 'Модер'}</button>
        ${givePointsBtn}
        <button class="btn-danger btn-sm" data-action="ban-user" data-uid="${esc(u.uid)}" data-name="${esc(u.name)}">Деактив.</button>`;
-
+       
     return `<div class="admin-item"><div class="admin-info"><div class="admin-name">${esc(u.name)} ${isC ? '👑' : (isM ? '🛡' : '')}</div><div class="admin-sub">${esc(u.rank || '-')} | № ${esc(u.id || '-')} | Очков: ${u.points || 0}</div></div><div class="admin-actions">${actions}</div></div>`;
   }).join('') + `</div>`;
   return `<div class="card-head"><h2>Аккаунты</h2></div>${html}`;
@@ -1161,6 +1162,7 @@ document.addEventListener('click', (e) => {
   if (!el) return;
   const a = el.dataset.action, id = el.dataset.id, uid = el.dataset.uid, name = el.dataset.name;
 
+  if (a === 'give-points') return promptGivePoints(name);
   if (a === 'logout') return logout();
   if (a === 'open-logout') return openModal('logoutModal');
   if (a === 'open-report') return openReportModal();
