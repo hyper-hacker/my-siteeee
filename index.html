@@ -38,21 +38,22 @@
 
   .bg-grid {
     position: fixed; inset: 0; z-index: -2;
-    background-size: 40px 40px;
+    background-size: 30px 30px;
     background-image:
-      linear-gradient(to right, rgba(59, 130, 246, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(59, 130, 246, 0.05) 1px, transparent 1px);
+      linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
     pointer-events: none;
   }
+
   .mouse-glow {
     position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background: radial-gradient(600px circle at var(--x) var(--y), rgba(59, 130, 246, 0.12), transparent 40%);
+    background-size: 30px 30px;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.8) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.8) 1px, transparent 1px);
+    -webkit-mask-image: radial-gradient(250px circle at var(--x) var(--y), black 10%, transparent 100%);
+    mask-image: radial-gradient(250px circle at var(--x) var(--y), black 10%, transparent 100%);
     transition: background 0.05s linear;
-  }
-  .mouse-glow::after {
-    content: ''; position: absolute; inset: 0;
-    background: radial-gradient(400px circle at var(--x) var(--y), rgba(239, 68, 68, 0.08), transparent 40%);
-    mix-blend-mode: screen;
   }
 
   .auth-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; position: relative; z-index: 10; }
@@ -198,6 +199,7 @@
   .prize-icon-big { font-size: 80px; margin-bottom: 15px; animation: prizeBounce 0.8s ease infinite alternate; }
   @keyframes prizeBounce { from { transform: translateY(0) scale(1); } to { transform: translateY(-10px) scale(1.05); } }
   .prize-name-big { font-family: 'Oswald', sans-serif; font-size: 36px; font-weight: 700; color: var(--gold); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+  .prize-name-big.long { font-size: 26px; letter-spacing: 1px; }
   .prize-rarity-big { font-family: 'Oswald', sans-serif; font-size: 16px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 25px; }
   .prize-rarity-big.legendary { color: #fbbf24; text-shadow: 0 0 10px #fbbf24; }
   .prize-rarity-big.epic { color: #a855f7; text-shadow: 0 0 10px #a855f7; }
@@ -222,6 +224,16 @@
   .user-card:hover { border-color: var(--blue); background: rgba(59,130,246,0.05); }
   .user-ava { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; font-weight: 700; background: var(--panel-solid); border: 2px solid var(--border); overflow: hidden; flex-shrink: 0; }
   .user-ava img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* Стили для расписания собеседований */
+  .interview-schedule { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; }
+  .interview-day { background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; transition: 0.3s; }
+  .interview-day.today { border-color: var(--green); box-shadow: 0 0 15px rgba(16, 185, 129, 0.2); background: rgba(16, 185, 129, 0.05); }
+  .interview-day-name { font-family: 'Oswald'; font-size: 16px; color: var(--gold); margin-bottom: 8px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+  .interview-day.today .interview-day-name { color: var(--green); border-bottom-color: rgba(16, 185, 129, 0.3); }
+  .interview-times { display: flex; gap: 10px; flex-wrap: wrap; }
+  .interview-time { background: rgba(59,130,246,0.15); padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; color: #93c5fd; }
+  .interview-day.today .interview-time { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
 </style>
 </head>
 <body>
@@ -343,6 +355,7 @@
             <option value="Участие в активности">Участие в активности</option>
             <option value="Патруль 1 час">Патруль 1 час</option>
             <option value="Коды 6 7">Коды 6 7</option>
+            <option value="Операция Угон">Операция "Угон"</option>
             <option value="Другое">Другое</option>
           </select>
         </div>
@@ -446,7 +459,7 @@ const firebaseConfig = {
 
 const VK_CONFIG = {
   token: 'vk1.a.p0IOe9axqNp1GmugfeZ74kvGv9rEAYX4SpWZYILZcVnl6N8ggAQxFnnZ8-zfy4JC5cSPNBCc_czwU9b45nAOLe_W5q_JhlDiGdWubZQ25S-zz2SXpmy-g50VdobgfYfbqxOEQg5HK0curjBX_AyI_XLoiNj5bMoleNxzCQ2_ZKLQgLm_xQWCzr2cUQh4VPOPGQkyyVoL4O-Jhb8aOkXoMA',
-  peerId: 2000000002 // Новый peerId беседы "Уведомления LVPD"
+  peerId: 2000000002 // Беседа "Уведомления LVPD"
 };
 
 async function notifyVK(text) {
@@ -468,6 +481,7 @@ const PRIZES = [
   { name: '500 000 $', icon: '💎', rarity: 'epic', weight: 4 },
   { name: '850 000 $', icon: '👑', rarity: 'legendary', weight: 2 },
   { name: '1 000 000 $', icon: '🏆', rarity: 'legendary', weight: 1 },
+  { name: 'Mitsubishi Lancer Evo IX (FullStage)', icon: '🏎️', rarity: 'legendary', weight: 0.5 },
   { name: '+1 прокрут', icon: '🎰', rarity: 'rare', weight: 10 },
   { name: 'Множитель x2', icon: '✨', rarity: 'epic', weight: 5 },
   { name: 'Тайный бокс', icon: '📦', rarity: 'epic', weight: 5 },
@@ -650,7 +664,6 @@ async function handleRegister(e) {
     if ((await getDoc(doc(db, 'nicknames', key))).exists()) { registering = false; return toast('Ник занят', 'err'); }
     const cred = await createUserWithEmailAndPassword(auth, emailFor(name), $('regPass').value);
 
-    // Ждём, пока Firebase официально подтвердит вход
     await new Promise(r => setTimeout(r, 1000));
 
     await setDoc(doc(db, 'users', cred.user.uid), {
@@ -686,8 +699,8 @@ function switchAuthTab(tab) {
 
 async function refresh(lite = false) {
   if (!state.me) return;
-  const wk = weekKey();
 
+  // Убрали фильтр по неделям, чтобы задания не пропадали
   const [rSnap, cSnap] = await Promise.all([
     getDocs(query(collection(db, 'reports'), where('uid', '==', state.me.uid))),
     getDocs(query(collection(db, 'claims'), where('uid', '==', state.me.uid)))
@@ -697,13 +710,17 @@ async function refresh(lite = false) {
 
   if (!lite) {
     const [qSnap, hSnap, uSnap, adSnap] = await Promise.all([
-      getDocs(query(collection(db, 'quests'), where('week', '==', wk))),
+      getDocs(collection(db, 'quests')), // Берем ВСЕ задания из БД
       getDocs(query(collection(db, 'rouletteHistory'), orderBy('createdAt', 'desc'), limit(50))),
       getDocs(collection(db, 'users')),
       getDocs(collection(db, 'admins'))
     ]);
 
-    state.quests = qSnap.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    // Сортируем по дате создания (новые сверху) и берем только 5
+    state.quests = qSnap.docs.map(d => Object.assign({ id: d.id }, d.data()))
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+      .slice(0, 5);
+
     state.rouletteHistory = hSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
     state.users = uSnap.docs.map(d => Object.assign({ uid: d.id }, d.data())).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
     state.adminUids = adSnap.docs.map(d => d.id);
@@ -753,7 +770,6 @@ function render() {
 
   const hash = window.location.hash || '#home';
 
-  // Отрисовка публичного профиля (перекрывает всё остальное)
   if (currentProfileView) {
       $('app').innerHTML = `
           <div style="margin-bottom:20px;"><button class="btn-secondary btn-sm" data-action="close-profile">← Назад</button></div>
@@ -774,6 +790,15 @@ function render() {
   else appEl.innerHTML = renderHome();
 
   updateClock();
+
+  // Подсветка текущего дня в собеседованиях
+  if (hash === '#home' || !window.location.hash) {
+      const days = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+      const todayName = days[new Date().getDay()];
+      document.querySelectorAll('.interview-day').forEach(el => {
+          if (el.dataset.day === todayName) el.classList.add('today');
+      });
+  }
 }
 
 function renderUsers() {
@@ -862,6 +887,20 @@ function renderHome() {
         </div>
       </section>
     </div>
+
+    <section class="card" style="margin-bottom:24px;">
+      <div class="card-head"><h2>Собеседования LVPD</h2></div>
+      <div class="interview-schedule">
+        <div class="interview-day" data-day="Понедельник"><div class="interview-day-name">Понедельник</div><div class="interview-times"><span class="interview-time">11:30</span><span class="interview-time">19:00</span><span class="interview-time">2:30</span></div></div>
+        <div class="interview-day" data-day="Вторник"><div class="interview-day-name">Вторник</div><div class="interview-times"><span class="interview-time">5:00</span><span class="interview-time">12:30</span><span class="interview-time">20:00</span></div></div>
+        <div class="interview-day" data-day="Среда"><div class="interview-day-name">Среда</div><div class="interview-times"><span class="interview-time">6:00</span><span class="interview-time">13:30</span><span class="interview-time">21:00</span></div></div>
+        <div class="interview-day" data-day="Четверг"><div class="interview-day-name">Четверг</div><div class="interview-times"><span class="interview-time">7:00</span><span class="interview-time">14:30</span><span class="interview-time">22:00</span></div></div>
+        <div class="interview-day" data-day="Пятница"><div class="interview-day-name">Пятница</div><div class="interview-times"><span class="interview-time">8:00</span><span class="interview-time">15:30</span><span class="interview-time">23:00</span></div></div>
+        <div class="interview-day" data-day="Суббота"><div class="interview-day-name">Суббота</div><div class="interview-times"><span class="interview-time">9:00</span><span class="interview-time">16:30</span><span class="interview-time">0:00</span></div></div>
+        <div class="interview-day" data-day="Воскресенье"><div class="interview-day-name">Воскресенье</div><div class="interview-times"><span class="interview-time">10:00</span><span class="interview-time">17:30</span><span class="interview-time">1:00</span></div></div>
+      </div>
+    </section>
+
     <div class="stats-grid">
       <div class="stat-card"><div class="stat-icon">⏱️</div><div class="stat-value">${approvedHours()}</div><div class="stat-label">Часов</div></div>
       <div class="stat-card"><div class="stat-icon">💼</div><div class="stat-value">${state.myReports.filter(r => r.status === 'approved').length}</div><div class="stat-label">Смен</div></div>
@@ -1131,6 +1170,13 @@ async function spinRoulette(isFree = false) {
 function showPrizeModal(prize) {
   $('prizeIcon').textContent = prize.icon;
   $('prizeName').textContent = prize.name;
+
+  if (prize.name.length > 20) {
+      $('prizeName').classList.add('long');
+  } else {
+      $('prizeName').classList.remove('long');
+  }
+
   const rEl = $('prizeRarity');
   rEl.className = 'prize-rarity-big ' + prize.rarity;
   rEl.textContent = { common: 'ОБЫЧНЫЙ', rare: 'РЕДКИЙ', epic: 'ЭПИЧЕСКИЙ', legendary: 'ЛЕГЕНДАРНЫЙ' }[prize.rarity];
@@ -1313,11 +1359,52 @@ async function saveAvatar(e) { e.preventDefault(); try { await updateDoc(doc(db,
 function openModal(id) { $(id).classList.add('open'); }
 function closeModal(id) { $(id).classList.remove('open'); }
 function openReportModal() { $('rDate').value = localDateStr(new Date()); $('rType').value = 'Участие в активности'; updateReportFields(); openModal('reportModal'); }
-function updateReportFields() { const type = $('rType').value; const descGroup = $('descGroup'), dyn = $('dynamicReportFields'); if (type === 'Участие в активности') { descGroup.classList.add('hidden'); dyn.classList.add('hidden'); } else if (type === 'Другое') { descGroup.classList.remove('hidden'); dyn.classList.remove('hidden'); } else { descGroup.classList.remove('hidden'); dyn.classList.add('hidden'); } }
+function updateReportFields() {
+    const type = $('rType').value;
+    const descGroup = $('descGroup'), dyn = $('dynamicReportFields');
+    if (type === 'Участие в активности' || type === 'Операция Угон') {
+        descGroup.classList.add('hidden');
+        dyn.classList.add('hidden');
+    } else if (type === 'Другое') {
+        descGroup.classList.remove('hidden');
+        dyn.classList.remove('hidden');
+    } else {
+        descGroup.classList.remove('hidden');
+        dyn.classList.add('hidden');
+    }
+}
 function openRankModal() { openModal('rankModal'); }
 function openSubmitQuestModal(questId) { currentQuestToSubmit = state.quests.find(q => q.id === questId); if (!currentQuestToSubmit) return; $('sqProof').value = ''; openModal('submitQuestModal'); }
 function calcHours(s, e) { if (!s || !e) return 0; const [sh, sm] = s.split(':').map(Number), [eh, em] = e.split(':').map(Number); let m = (eh*60+em)-(sh*60+sm); if (m < 0) m += 1440; return m / 60; }
-async function submitReport(e) { e.preventDefault(); const h = calcHours($('rStart').value, $('rEnd').value); if (h <= 0) return toast('Ошибка во времени', 'err'); const type = $('rType').value; let desc = '', title = ''; if (type !== 'Участие в активности') { desc = $('rDesc').value.trim(); if (!desc) return toast('Заполни описание', 'err'); } if (type === 'Другое') { title = $('rTitle').value.trim(); if (!title) return toast('Укажи заголовок', 'err'); } const btn = $('reportSubmitBtn'); if (btn) btn.disabled = true; try { await addDoc(collection(db, 'reports'), { uid: state.me.uid, userName: state.me.name, date: $('rDate').value, hours: Math.round(h * 100) / 100, type, title, desc, proof: $('rProof').value.trim(), points: 0, status: 'pending', createdAt: Date.now() }); closeModal('reportModal'); $('reportForm').reset(); toast('Отправлено на проверку', 'success'); notifyVK(`📋 Отчёт от ${state.me.name}`); await reload(); } catch (err) { toast(err.message, 'err'); } finally { if (btn) btn.disabled = false; } }
+async function submitReport(e) {
+    e.preventDefault();
+    const h = calcHours($('rStart').value, $('rEnd').value);
+    if (h <= 0) return toast('Ошибка во времени', 'err');
+    const type = $('rType').value;
+    let desc = '', title = '';
+    if (type !== 'Участие в активности' && type !== 'Операция Угон') {
+        desc = $('rDesc').value.trim();
+        if (!desc) return toast('Заполни описание', 'err');
+    }
+    if (type === 'Другое') {
+        title = $('rTitle').value.trim();
+        if (!title) return toast('Укажи заголовок', 'err');
+    }
+    const btn = $('reportSubmitBtn');
+    if (btn) btn.disabled = true;
+    try {
+        await addDoc(collection(db, 'reports'), { uid: state.me.uid, userName: state.me.name, date: $('rDate').value, hours: Math.round(h * 100) / 100, type, title, desc, proof: $('rProof').value.trim(), points: 0, status: 'pending', createdAt: Date.now() });
+        closeModal('reportModal');
+        $('reportForm').reset();
+        toast('Отправлено на проверку', 'success');
+        notifyVK(`📋 Отчёт от ${state.me.name}`);
+        await reload();
+    } catch (err) {
+        toast(err.message, 'err');
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
 async function submitQuestProof(e) { e.preventDefault(); if (!currentQuestToSubmit) return; try { await addDoc(collection(db, 'claims'), { uid: state.me.uid, userName: state.me.name, questId: currentQuestToSubmit.id, questTitle: currentQuestToSubmit.title, reward: currentQuestToSubmit.reward, proof: $('sqProof').value.trim(), status: 'pending', createdAt: Date.now() }); closeModal('submitQuestModal'); toast('Отправлено', 'success'); await reload(); } catch (err) { toast(err.message, 'err'); } }
 async function submitRankChange(e) { e.preventDefault(); try { await addDoc(collection(db, 'rankRequests'), { uid: state.me.uid, userName: state.me.name, currentRank: state.me.rank || '-', newRank: $('reqRank').value, proof: $('reqProof').value.trim(), status: 'pending', createdAt: Date.now() }); closeModal('rankModal'); toast('Заявка отправлена', 'success'); await reload(); } catch (err) { toast(err.message, 'err'); } }
 
